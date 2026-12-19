@@ -1,0 +1,1277 @@
+<title>Pace trip planner</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Interactive trip planner prototype. Choose Goa, Kolkata or Jaipur, set days, weeks or months, travellers, budget and pace, and get each day drawn to scale with travel time, rest and opening hours checked. Includes costs, local guide, packing list, a near-me map for eating, resting and sightseeing, a women's safety and washroom section, stays with price ranges, transport contacts, demo login and theme customisation. Itinerary planner, travel app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap">
+<style>
+:root {
+  --chalk: #e8eef3; --paper: #f6f9fb; --ink: #17263b; --ink-2: #3d4d63; --ink-3: #6b7a90; --line: #c9d4de;
+  --accent: #f0a202; --on-accent: #17263b; --teal: #0e8a8c; --chilli: #c7432b; --warn-bg: #f9e4df; --sel: #fff3d1;
+  --btn-bg: #17263b; --btn-fg: #ffffff; --shadow: 0 10px 30px rgba(23, 38, 59, 0.14);
+  font-family: "Bricolage Grotesque Variable", system-ui, sans-serif; color: var(--ink); background: var(--chalk); font-size: 16px; line-height: 1.5;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --chalk: #0e1927; --paper: #15243a; --ink: #e7eef6; --ink-2: #b4c2d3; --ink-3: #8396ad; --line: #2a3b52; --teal: #36b8ba; --chilli: #ef7d66;
+  --warn-bg: #3a1f1b; --sel: #2b2a1c; --btn-bg: #e7eef6; --btn-fg: #0e1927; --shadow: 0 10px 30px rgba(0, 0, 0, 0.5); color-scheme: dark;} }
+:root[data-theme="dark"] {
+  --chalk: #0e1927; --paper: #15243a; --ink: #e7eef6; --ink-2: #b4c2d3; --ink-3: #8396ad; --line: #2a3b52; --teal: #36b8ba; --chilli: #ef7d66;
+  --warn-bg: #3a1f1b; --sel: #2b2a1c; --btn-bg: #e7eef6; --btn-fg: #0e1927; --shadow: 0 10px 30px rgba(0, 0, 0, 0.5); color-scheme: dark;}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--chalk); color: var(--ink); }
+h1, h2, h3, h4 { margin: 0; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--teal); }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+.muted { color: var(--ink-2); margin: 0.2rem 0; font-size: 0.92rem; }
+.hint { color: var(--ink-3); font-size: 0.82rem; margin: 0.3rem 0 0; }
+.link { background: none; border: 0; padding: 0; color: var(--teal); text-decoration: underline; text-underline-offset: 3px; }
+.link:disabled { color: var(--ink-3); text-decoration: none; cursor: default; }
+.link.danger { color: var(--chilli); }
+
+/* navigation */
+.nav { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 1rem; padding: 0.6rem max(16px, 3vw); background: var(--chalk); border-bottom: 2px solid var(--ink); }
+.brand { background: none; border: 0; font-size: 1.7rem; font-weight: 800; font-stretch: 75%; letter-spacing: -0.03em; padding: 0; }
+.nav nav { display: flex; gap: 0.2rem; flex: 1; flex-wrap: wrap; }
+.nav nav button { background: none; border: 0; padding: 0.4rem 0.8rem; border-radius: 6px; font-weight: 600; color: var(--ink-2); position: relative; }
+.nav nav button:hover { background: var(--paper); }
+.nav nav button.on { color: var(--ink); }
+.nav nav button.on::after { content: ""; position: absolute; left: 0.8rem; right: 0.8rem; bottom: 0; height: 3px; background: var(--accent); border-radius: 2px; animation: slide 0.25s ease-out; }
+.nav-right { display: flex; align-items: center; gap: 0.5rem; }
+.who { font-weight: 600; }
+.ghost, .solid { padding: 0.4rem 0.8rem; border-radius: 6px; font-weight: 600; border: 1.5px solid var(--line); background: transparent; }
+.solid { background: var(--btn-bg); color: var(--btn-fg); border-color: var(--btn-bg); }
+.ghost:hover { border-color: var(--ink); }
+.burger { display: none; background: none; border: 0; padding: 0.4rem; }
+.burger span { display: block; width: 22px; height: 2px; background: var(--ink); margin: 5px 0; }
+
+.page { max-width: 1320px; margin: 0 auto; padding: 1.5rem max(16px, 3vw) 3rem; animation: fadeup 0.35s ease-out; }
+.plan-layout { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+.side { position: sticky; top: 4.2rem; max-height: calc(100vh - 5rem); overflow-y: auto; padding-right: 0.3rem; }
+.main { min-width: 0; }
+.view { display: grid; gap: 1rem; }
+.view h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); font-stretch: 85%; }
+.demo { margin: 0.5rem 0; padding: 0.5rem 0.8rem; border-left: 4px solid var(--accent); background: var(--sel); font-size: 0.88rem; }
+.demo.banner { margin: 0 0 1rem; }
+
+/* hero */
+.hero { padding: 2rem 0 1rem; max-width: 46rem; }
+.hero h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.02; font-stretch: 75%; letter-spacing: -0.035em; }
+.hero p { font-size: 1.1rem; color: var(--ink-2); max-width: 36rem; }
+.ruler-art { position: relative; height: 54px; border-bottom: 2px solid var(--ink); margin-top: 2rem; }
+.ruler-art span { position: absolute; top: 4px; height: 34px; background: var(--accent); border-radius: 4px; transform-origin: left; animation: grow 0.8s ease-out both; }
+.ruler-art span:nth-child(2) { animation-delay: 0.15s; } .ruler-art span:nth-child(3) { animation-delay: 0.3s; }
+.ruler-art i { position: absolute; top: 44px; height: 7px; background: var(--teal); border-radius: 4px; }
+
+/* forms */
+.form { display: grid; gap: 0.9rem; }
+.form label, .form legend, .modal label, .inline { display: grid; gap: 0.25rem; font-size: 0.85rem; font-weight: 600; color: var(--ink-2); }
+input[type="text"], input:not([type]), input[type="number"], input[type="date"], input[type="email"], input[type="password"], select {
+  width: 100%; padding: 0.55rem 0.65rem; border: 1.5px solid var(--line); border-radius: 6px; background: var(--paper); font-weight: 500; color: var(--ink); }
+input:focus, select:focus { border-color: var(--teal); }
+.inline { max-width: 20rem; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.seg-control { display: flex; flex-wrap: wrap; border: 1.5px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--paper); }
+.seg-control label { flex: 1; text-align: center; padding: 0.45rem 0.4rem; cursor: pointer; color: var(--ink-2); border-right: 1.5px solid var(--line); white-space: nowrap; font-weight: 600; }
+.seg-control label:last-child { border-right: 0; }
+.seg-control label.on { background: var(--btn-bg); color: var(--btn-fg); }
+.seg-control input { position: absolute; opacity: 0; pointer-events: none; }
+.seg-control label:focus-within { outline: 3px solid var(--teal); outline-offset: -3px; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chips button { padding: 0.25rem 0.7rem; border-radius: 99px; border: 1.5px solid var(--line); background: var(--paper); font-size: 0.86rem; transition: transform 0.15s; }
+.chips button:active { transform: scale(0.95); }
+.chips button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.primary { padding: 0.75rem 1rem; border: 0; border-radius: 6px; background: var(--btn-bg); color: var(--btn-fg); font-weight: 700; transition: transform 0.12s, opacity 0.2s; }
+.primary:active:not(:disabled) { transform: scale(0.98); }
+.primary:disabled { opacity: 0.55; cursor: not-allowed; }
+.stay-box { border: 1.5px solid var(--line); border-radius: 6px; padding: 0.5rem 0.7rem; font-size: 1rem; color: var(--ink); margin: 0; }
+.stay-box summary { font-weight: 600; font-size: 0.9rem; }
+.form-in { display: grid; gap: 0.8rem; margin-top: 0.7rem; }
+.dest { position: relative; display: grid; gap: 0.25rem; }
+.dest label { font-size: 0.85rem; font-weight: 600; color: var(--ink-2); }
+.spinner { position: absolute; right: 10px; top: 2.2rem; width: 16px; height: 16px; border: 2px solid var(--line); border-top-color: var(--teal); border-radius: 50%; animation: spin 0.7s linear infinite; }
+.suggest { position: absolute; top: 100%; left: 0; right: 0; z-index: 20; margin: 2px 0 0; padding: 0; list-style: none; background: var(--paper); border: 1.5px solid var(--line); border-radius: 6px; box-shadow: var(--shadow); max-height: 280px; overflow: auto; }
+.suggest button { display: grid; width: 100%; text-align: left; padding: 0.5rem 0.7rem; background: none; border: 0; }
+.suggest button:hover { background: var(--sel); }
+.suggest span { font-size: 0.8rem; color: var(--ink-3); }
+.try { font-size: 0.82rem; color: var(--ink-3); margin: 0.2rem 0 0; display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
+.try button { background: none; border: 1px solid var(--line); border-radius: 99px; padding: 0.05rem 0.6rem; font-size: 0.82rem; }
+.try button:hover { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.field-error, .error { color: var(--chilli); font-size: 0.88rem; margin: 0.2rem 0; }
+.error { padding: 0.6rem 0.9rem; border-left: 4px solid var(--chilli); background: var(--warn-bg); color: var(--ink); }
+
+/* dialogs */
+.overlay { position: fixed; inset: 0; z-index: 50; background: rgba(8, 14, 24, 0.55); display: grid; place-items: center; padding: 1rem; animation: fade 0.2s; }
+.modal { position: relative; width: min(400px, 100%); background: var(--chalk); border-radius: 10px; padding: 1.5rem; display: grid; gap: 0.8rem; box-shadow: var(--shadow); animation: pop 0.25s ease-out; }
+.modal .close { position: absolute; top: 0.8rem; right: 1rem; background: none; border: 0; color: var(--ink-3); }
+.switch { margin: 0; font-size: 0.9rem; }
+.side-sheet { place-items: stretch end; padding: 0; }
+.sheet { width: min(360px, 100%); background: var(--chalk); padding: 1.3rem; display: grid; gap: 1.1rem; align-content: start; overflow-y: auto; animation: slidein 0.25s ease-out; box-shadow: var(--shadow); }
+.sheet-head { display: flex; justify-content: space-between; align-items: baseline; }
+.sheet legend { font-size: 0.85rem; font-weight: 600; color: var(--ink-2); margin-bottom: 0.3rem; }
+.swatches { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.swatches button { width: 32px; height: 32px; border-radius: 50%; border: 3px solid transparent; transition: transform 0.15s; }
+.swatches button.on { border-color: var(--ink); transform: scale(1.12); }
+
+/* results */
+.trip-head { display: flex; justify-content: space-between; align-items: end; gap: 1rem; flex-wrap: wrap; }
+.trip-head h2 { font-size: clamp(1.9rem, 4vw, 2.8rem); line-height: 1.05; font-stretch: 80%; letter-spacing: -0.03em; }
+.actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.actions button, .tabs button, .kinds button, .share { padding: 0.45rem 0.9rem; border: 1.5px solid var(--ink); background: transparent; border-radius: 6px; font-weight: 600; }
+.actions button:hover, .share:hover { background: var(--btn-bg); color: var(--btn-fg); }
+.share { justify-self: start; }
+.notes { margin: 0.7rem 0 0; padding: 0; list-style: none; color: var(--ink-2); font-size: 0.9rem; }
+.tabs, .kinds { display: flex; gap: 0.4rem; margin: 1.4rem 0 0.8rem; flex-wrap: wrap; }
+.kinds { margin: 0.3rem 0; }
+.tabs button, .kinds button { border-color: var(--line); }
+.tabs button.on, .kinds button.on { background: var(--btn-bg); border-color: var(--btn-bg); color: var(--btn-fg); }
+.day-tabs { display: flex; gap: 0.3rem; overflow-x: auto; padding: 0.2rem 0 0.5rem; scrollbar-width: thin; }
+.day-tabs button { flex: none; min-width: 2.4rem; padding: 0.3rem 0.5rem; border: 1.5px solid var(--line); background: var(--paper); border-radius: 6px; font-weight: 600; display: grid; justify-items: center; gap: 2px; font-variant-numeric: tabular-nums; }
+.day-tabs button.on { background: var(--btn-bg); color: var(--btn-fg); border-color: var(--btn-bg); }
+.day-nav { display: flex; justify-content: space-between; margin-bottom: 0.3rem; }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.dot.ok { background: var(--teal); } .dot.mid { background: var(--accent); } .dot.bad { background: var(--chilli); } .dot.rest { background: var(--ink-3); }
+.fade { animation: fadeup 0.3s ease-out; }
+.rest-card { padding: 1rem 1.2rem; border: 2px dashed var(--line); border-radius: 8px; display: grid; gap: 0.3rem; color: var(--ink-2); }
+.rest-card b { color: var(--ink); }
+
+.day { padding: 0.5rem 0; }
+.day-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.day-head h3 { font-size: 1.3rem; }
+.metrics { margin: 0; color: var(--ink-2); font-size: 0.9rem; }
+.metrics b { color: var(--ink); font-size: 1.1rem; }
+.ruler-track { position: relative; height: 74px; margin-bottom: 1.6rem; border-bottom: 2px solid var(--ink); }
+.tick { position: absolute; top: 0; bottom: -2px; width: 0; border-left: 1px solid var(--line); }
+.tick i { position: absolute; top: calc(100% + 6px); left: 0; transform: translateX(-50%); font-style: normal; font-size: 0.72rem; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.ruler-track .limit { position: absolute; top: -6px; bottom: -2px; border-left: 2px dashed var(--chilli); }
+.seg { position: absolute; display: block; }
+.seg.visit { top: 6px; height: 40px; border: 0; padding: 0; background: var(--accent); border-radius: 4px; color: var(--on-accent); font-weight: 700; display: grid; place-items: center; min-width: 14px; transform-origin: left center; animation: grow 0.5s ease-out both; animation-delay: calc(var(--i, 0) * 90ms); }
+.seg.visit.is-active { box-shadow: 0 0 0 3px var(--ink); z-index: 3; }
+.seg.visit.is-flagged { box-shadow: inset 0 0 0 2px var(--chilli); }
+.seg.travel { top: 54px; height: 8px; background: var(--teal); border-radius: 4px; }
+.seg.buffer { top: 20px; height: 12px; background: repeating-linear-gradient(135deg, var(--ink-3) 0 2px, transparent 2px 5px); }
+.seg.wait { top: 20px; height: 12px; background: repeating-linear-gradient(135deg, var(--chilli) 0 2px, transparent 2px 5px); }
+.seg.lunch { top: 6px; height: 40px; border: 1.5px dashed var(--ink-3); border-radius: 4px; color: var(--ink-3); font-size: 0.75rem; display: grid; place-items: center; overflow: hidden; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; list-style: none; margin: 0; padding: 0; font-size: 0.78rem; color: var(--ink-2); }
+.legend li { display: flex; align-items: center; gap: 0.35rem; }
+.k { width: 14px; height: 10px; display: inline-block; border-radius: 2px; }
+.k.visit { background: var(--accent); } .k.travel { background: var(--teal); height: 5px; }
+.k.buffer { background: repeating-linear-gradient(135deg, var(--ink-3) 0 2px, transparent 2px 5px); }
+.k.wait { background: repeating-linear-gradient(135deg, var(--chilli) 0 2px, transparent 2px 5px); }
+.k.limit { height: 12px; width: 0; border-left: 2px dashed var(--chilli); border-radius: 0; }
+.warnings { list-style: none; padding: 0.6rem 0.9rem; margin: 1rem 0 0; border-left: 4px solid var(--chilli); background: var(--warn-bg); font-size: 0.9rem; }
+.day-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: 1.6rem; margin-top: 1.2rem; align-items: start; }
+.stops { list-style: none; margin: 0; padding: 0; }
+.stops li.s { border-radius: 6px; padding: 0 0.5rem; margin: 0 -0.5rem; animation: fadeup 0.35s ease-out both; animation-delay: calc(var(--i, 0) * 60ms); }
+.stops li.s.is-active { background: var(--sel); }
+.leg { margin: 0; padding: 0.3rem 0 0.3rem 4.4rem; font-size: 0.8rem; color: var(--teal); font-weight: 600; }
+.lunch-row { color: var(--ink-3); font-style: italic; font-weight: 500; }
+.stop { display: grid; grid-template-columns: auto 3.4rem 1fr; gap: 0.6rem; align-items: start; padding: 0.5rem 0; cursor: pointer; }
+.stop input { margin-top: 0.4rem; accent-color: var(--accent); width: 1.05rem; height: 1.05rem; }
+.stop input:checked ~ .what strong { text-decoration: line-through; color: var(--ink-3); }
+.time { font-variant-numeric: tabular-nums; font-weight: 700; padding-top: 0.1rem; }
+.what { display: grid; gap: 0.1rem; min-width: 0; }
+.what strong { font-size: 1.05rem; }
+.what em { font-style: normal; font-size: 0.85rem; color: var(--ink-2); }
+.what small { font-size: 0.85rem; color: var(--ink-3); }
+.what small.flag { color: var(--chilli); }
+
+/* map */
+.mapx { width: 100%; border: 1.5px solid var(--line); border-radius: 8px; z-index: 1; }
+.leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9); }
+.pin-dot { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--on-accent); border: 2px solid #17263b; display: grid; place-items: center; font-weight: 700; font-size: 12px; transition: transform 0.2s; }
+.pin-dot.you { background: #2b7de9; border: 3px solid #fff; width: 18px; height: 18px; margin: 5px; box-shadow: 0 0 0 4px rgba(43, 125, 233, 0.3); animation: pulse 2s infinite; }
+.pin-dot.is-active { transform: scale(1.35); background: #17263b; color: #fff; animation: bounce 0.5s; }
+
+/* panels and lists */
+.panel { border-top: 2px solid var(--ink); padding-top: 0.8rem; margin-top: 1.2rem; min-width: 0; }
+.panel h3 { font-size: 1.05rem; margin-bottom: 0.6rem; }
+.plain { margin: 0.4rem 0 0; padding-left: 1.1rem; font-size: 0.92rem; }
+.plain li + li { margin-top: 0.4rem; }
+.swaps { list-style: none; padding: 0; } .swaps li { display: grid; } .swaps li span:first-child { color: var(--ink-2); }
+.locbar { display: grid; gap: 0.7rem; padding: 1rem; background: var(--paper); border-radius: 8px; max-width: 40rem; }
+.loc-actions { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
+.items { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; align-content: start; max-height: 420px; overflow: auto; }
+.items.cols { max-height: none; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); }
+.item { padding: 0.6rem 0.8rem; border: 1.5px solid var(--line); border-radius: 8px; background: var(--paper); transition: border-color 0.2s, transform 0.2s; }
+.item:hover { border-color: var(--ink-3); transform: translateY(-1px); }
+.item.is-active { border-color: var(--accent); background: var(--sel); }
+.item-top { display: flex; justify-content: space-between; gap: 0.6rem; }
+.item-top span { color: var(--ink-3); font-size: 0.85rem; white-space: nowrap; }
+.item p { margin: 0.15rem 0; }
+.links { display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; font-size: 0.86rem; }
+.nearby-grid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.numbers { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0.6rem; margin: 0; }
+.numbers div { padding: 0.5rem 0.7rem; background: var(--paper); border-radius: 6px; }
+.numbers dt { font-size: 0.8rem; color: var(--ink-3); } .numbers dd { margin: 0; font-weight: 700; font-size: 1.05rem; }
+.two-col { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 2rem; align-items: start; }
+.levels { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.levels li { display: grid; grid-template-columns: 9.5rem 1fr 6rem; gap: 0.6rem; align-items: center; font-size: 0.9rem; opacity: 0.7; }
+.levels li.fits { opacity: 1; font-weight: 700; }
+.levels b { text-align: right; font-variant-numeric: tabular-nums; }
+.lv { height: 12px; background: var(--line); border-radius: 6px; overflow: hidden; }
+.lv i { display: block; height: 100%; background: var(--ink-3); border-radius: 6px; transition: width 0.5s; }
+.levels li.fits .lv i { background: var(--accent); }
+
+/* costs, guide, packing */
+.total-line { display: flex; align-items: baseline; gap: 0.8rem; flex-wrap: wrap; }
+.big { font-size: clamp(2.2rem, 5vw, 3.4rem); font-weight: 800; font-stretch: 80%; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.big.over, .budget-line.over { color: var(--chilli); }
+.budget-line { font-weight: 700; margin: 0.6rem 0; }
+.bar { position: relative; display: flex; height: 22px; border-radius: 4px; overflow: hidden; background: var(--line); margin-top: 0.8rem; }
+.bar span { transition: width 0.7s ease-out; }
+.bar .cap { position: absolute; top: 0; bottom: 0; border-left: 3px solid var(--chilli); }
+.lines { width: 100%; border-collapse: collapse; margin: 0.8rem 0; }
+.lines td { padding: 0.55rem 0; border-top: 1px solid var(--line); vertical-align: top; }
+.lines td:last-child { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 1rem; }
+.lines td i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 0.5rem; }
+.lines small { display: block; font-weight: 400; color: var(--ink-3); font-size: 0.8rem; }
+.weather { margin-bottom: 1rem; }
+.wx { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.3rem; }
+.wx div { flex: none; min-width: 74px; padding: 0.5rem; background: var(--paper); border-radius: 8px; display: grid; justify-items: center; font-variant-numeric: tabular-nums; }
+.wx span { color: var(--ink-3); font-size: 0.85rem; }
+.facts { color: var(--ink-2); font-size: 0.9rem; }
+.guide details, .pack details { border-top: 1px solid var(--line); padding: 0.6rem 0; margin: 0; font-size: 1rem; color: var(--ink); }
+.guide summary { font-weight: 700; cursor: pointer; }
+.prose { white-space: pre-line; max-width: 62ch; color: var(--ink-2); margin: 0.5rem 0 0; }
+.pack-group { margin: 1rem 0; } .pack-group h4 { margin-bottom: 0.4rem; }
+.pack-group ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.3rem; }
+.pack-group label, .switch-row { display: flex; gap: 0.5rem; align-items: start; font-size: 0.95rem; cursor: pointer; }
+.pack-group input, .switch-row input { accent-color: var(--accent); margin-top: 0.3rem; }
+
+/* loading and misc */
+.skeleton { display: grid; gap: 0.7rem; margin: 1rem 0; }
+.skeleton i { display: block; height: 54px; border-radius: 8px; background: linear-gradient(90deg, var(--paper) 25%, var(--line) 50%, var(--paper) 75%); background-size: 200% 100%; animation: shimmer 1.3s infinite; }
+.skeleton.big i { height: 90px; }
+.toast { position: fixed; left: 50%; bottom: 1.4rem; transform: translateX(-50%); background: var(--btn-bg); color: var(--btn-fg); padding: 0.55rem 1.1rem; border-radius: 6px; font-weight: 600; z-index: 60; animation: fadeup 0.25s; }
+.foot { max-width: 1320px; margin: 0 auto; padding: 1.5rem max(16px, 3vw) 2rem; color: var(--ink-3); font-size: 0.8rem; border-top: 1px solid var(--line); }
+
+@keyframes grow { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
+@keyframes fadeup { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+@keyframes slidein { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes slide { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes shimmer { to { background-position: -200% 0; } }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 4px rgba(43, 125, 233, 0.3); } 50% { box-shadow: 0 0 0 10px rgba(43, 125, 233, 0); } }
+@keyframes bounce { 0%, 100% { transform: scale(1.35); } 40% { transform: scale(1.6) translateY(-6px); } }
+
+@media (max-width: 960px) {
+  .plan-layout, .two-col, .day-body, .nearby-grid { grid-template-columns: minmax(0, 1fr); }
+  .side { position: static; max-height: none; }
+  .burger { display: block; margin-left: auto; }
+  .nav { flex-wrap: wrap; }
+  .nav nav { display: none; flex-basis: 100%; order: 3; } .nav nav.open { display: flex; }
+  .nav-right { order: 2; }
+  .levels li { grid-template-columns: 7rem 1fr 5rem; }
+}
+@media (max-width: 560px) { .nav-right .who { display: none; } .seg.lunch { font-size: 0; } .leg { padding-left: 4rem; } }
+:root[data-motion="off"] *, :root[data-motion="off"] *::before, :root[data-motion="off"] *::after { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media print { .nav, .side, .actions, .tabs, .day-tabs, .day-nav, .foot, .map { display: none !important; } }
+
+body { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 70; background: var(--chalk); }
+.nav { top: env(safe-area-inset-top, 0px); padding-left: 0; padding-right: 0; }
+.page { padding-left: 0; padding-right: 0; }
+.foot { padding-left: 0; padding-right: 0; }
+.overlay { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.smap { width: 100%; height: auto; background: var(--paper); border: 1.5px solid var(--line); border-radius: 8px; cursor: crosshair; display: block; }
+.smap text { font-family: var(--font, inherit); }
+.smap .pt { cursor: pointer; }
+.smap .pt circle { fill: var(--accent); stroke: var(--ink); stroke-width: 1.5; transition: r 0.2s; }
+.smap .pt text { font-size: 11px; font-weight: 700; fill: var(--on-accent); pointer-events: none; }
+.smap .pt.on circle { fill: var(--ink); r: 14; } .smap .pt.on text { fill: var(--chalk); }
+.smap .you circle.dot { fill: #2b7de9; stroke: #fff; stroke-width: 3; } .smap .you circle.halo { fill: rgba(43, 125, 233, 0.25); animation: pulse2 2s infinite; }
+@keyframes pulse2 { 0%, 100% { r: 14; opacity: 1; } 50% { r: 24; opacity: 0; } }
+.mapnote { font-size: 0.8rem; color: var(--ink-3); margin: 0.3rem 0 0; }
+.world { display: grid; gap: 0.5rem; padding: 0.8rem; border: 1.5px dashed var(--accent); border-radius: 14px; background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.world input { width: 100%; }
+.busy { text-align: center; display: grid; gap: 0.6rem; justify-items: center; }
+.spin { width: 44px; height: 44px; border-radius: 50%; border: 4px solid var(--line); border-top-color: var(--accent); animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.aibox { margin: 0.6rem 0; padding: 0.6rem 0.9rem; border-left: 4px solid var(--accent); background: var(--paper); border-radius: 0 10px 10px 0; font-size: 0.88rem; color: var(--ink-2); }
+/* ===== v3 app shell and dashboard ===== */
+.nav { height: 60px; padding-block: 0; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--chalk) 90%, transparent); backdrop-filter: blur(12px); gap: 0.6rem; }
+.burger { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.burger span { width: 18px; margin: 2.5px 0; transition: transform 0.25s, opacity 0.2s; }
+.burger[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); } .burger[aria-expanded="true"] span:nth-child(2) { opacity: 0; } .burger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+.crumb { color: var(--ink-3); font-weight: 600; padding-left: 0.7rem; border-left: 1px solid var(--line); }
+.spacer { flex: 1; }
+.iconbtn { position: relative; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink-2); }
+.iconbtn:hover { color: var(--ink); border-color: var(--ink-3); }
+.badge { position: absolute; top: -5px; right: -5px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: var(--chilli); color: #fff; font-size: 0.7rem; font-weight: 800; display: grid; place-items: center; border: 2px solid var(--chalk); }
+.avatar { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 1rem; }
+.ic { flex: none; }
+.drawer-wrap { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+.drawer-wrap.open { pointer-events: auto; }
+.scrim { position: absolute; inset: 0; background: rgba(8, 16, 28, 0.55); opacity: 0; transition: opacity 0.25s; }
+.drawer-wrap.open .scrim { opacity: 1; }
+.drawer { position: absolute; top: 0; bottom: 0; left: 0; width: min(330px, 88vw); background: var(--chalk); border-right: 1px solid var(--line); transform: translateX(-102%); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); display: flex; flex-direction: column; overflow-y: auto; padding-top: env(safe-area-inset-top, 0px); }
+.drawer-wrap.open .drawer { transform: none; box-shadow: var(--shadow); }
+.d-prof { margin: 0.9rem; padding: 1rem; border-radius: 16px; background: linear-gradient(135deg, var(--g1, #17304f), var(--g2, #0e8a8c)); color: #fff; display: grid; gap: 0.6rem; }
+.d-prof b { font-size: 1.1rem; } .d-prof small { opacity: 0.8; }
+.d-prof .row2 { display: flex; gap: 0.5rem; } .d-prof button { flex: 1; padding: 0.5rem; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.5); background: transparent; color: #fff; font-weight: 700; }
+.d-prof button.solidw { background: #fff; color: #17304f; border-color: #fff; }
+.d-group { padding: 0.4rem 0.9rem; } .d-group h5 { margin: 0.5rem 0.4rem 0.3rem; font-size: 0.78rem; color: var(--ink-3); font-weight: 700; letter-spacing: 0.02em; }
+.d-item { width: 100%; display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 0.7rem; border: 0; border-radius: 12px; background: none; font-weight: 600; color: var(--ink-2); text-align: left; position: relative; }
+.d-item:hover { background: var(--paper); color: var(--ink); }
+.d-item.on { background: var(--paper); color: var(--ink); box-shadow: inset 3px 0 0 var(--accent); }
+.d-item .count { margin-left: auto; min-width: 22px; padding: 0 7px; border-radius: 11px; background: var(--line); font-size: 0.75rem; text-align: center; }
+.d-item .count.hot { background: var(--chilli); color: #fff; }
+.d-foot { margin-top: auto; padding: 0.9rem; border-top: 1px solid var(--line); }
+.dash { display: grid; gap: 1.1rem; }
+.dash-head { display: flex; justify-content: space-between; align-items: end; gap: 1rem; flex-wrap: wrap; }
+.dash-head h1 { font-size: clamp(1.7rem, 3.6vw, 2.5rem); line-height: 1.1; } .dash-head p { margin: 0.3rem 0 0; color: var(--ink-2); }
+.g12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1rem; }
+.c3 { grid-column: span 3; } .c4 { grid-column: span 4; } .c5 { grid-column: span 5; } .c6 { grid-column: span 6; } .c7 { grid-column: span 7; } .c8 { grid-column: span 8; } .c12 { grid-column: span 12; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 1.1rem 1.25rem; min-width: 0; }
+.card > h3 { font-size: 1.02rem; margin-bottom: 0.7rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.card > h3 .link { font-size: 0.85rem; font-weight: 600; }
+.qa { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 0.7rem; }
+.qa button { display: grid; gap: 0.55rem; justify-items: start; padding: 0.9rem; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); font-weight: 700; text-align: left; transition: transform 0.2s, border-color 0.2s; }
+.qa button:hover { transform: translateY(-3px); border-color: var(--accent); }
+.qa .gl { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--ink); }
+.hero-trip { color: #fff; border: 0; background: linear-gradient(135deg, var(--g1, #14304f) 0%, var(--g2, #0b5f68) 100%); display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.2rem; overflow: hidden; position: relative; }
+.hero-trip h2 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1; font-stretch: 80%; }
+.hero-trip .meta { color: rgba(255, 255, 255, 0.82); margin: 0.4rem 0 1rem; }
+.pill { display: inline-block; padding: 0.15rem 0.7rem; border-radius: 99px; font-size: 0.78rem; font-weight: 700; background: rgba(255, 255, 255, 0.18); }
+.pill.go { background: #2fbf71; color: #052; } .pill.plan { background: var(--accent); color: var(--on-accent); } .pill.past { background: rgba(255, 255, 255, 0.2); color: inherit; }
+.card .pill.go { background: #d8f5e4; color: #0a5a30; } .card .pill.plan { background: color-mix(in srgb, var(--accent) 30%, transparent); color: var(--ink); } .card .pill.past { background: var(--line); color: var(--ink-2); }
+.countdown { display: flex; align-items: baseline; gap: 0.5rem; margin: 0.8rem 0; } .countdown b { font-size: clamp(2.6rem, 6vw, 4rem); line-height: 1; font-weight: 800; font-stretch: 75%; color: var(--accent); }
+.hstats { display: flex; flex-wrap: wrap; gap: 1.1rem; margin: 0.8rem 0; } .hstats div { display: grid; } .hstats b { font-size: 1.15rem; } .hstats small { opacity: 0.75; }
+.meter { height: 9px; border-radius: 6px; background: rgba(255, 255, 255, 0.2); overflow: hidden; } .meter i { display: block; height: 100%; background: var(--accent); border-radius: 6px; transition: width 0.8s; }
+.card .meter { background: var(--line); } .card .meter i.over { background: var(--chilli); }
+.hero-trip .btns { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
+.hero-trip .btns button { padding: 0.55rem 1rem; border-radius: 12px; font-weight: 700; border: 1px solid rgba(255, 255, 255, 0.5); background: transparent; color: #fff; } .hero-trip .btns button.first { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.hero-trip .mapnote { display: none; } .hero-trip .smap { border-color: rgba(255, 255, 255, 0.25); }
+.empty { display: grid; gap: 0.6rem; justify-items: start; padding: 1.4rem; } .empty h2 { font-size: 1.6rem; } .empty .btns { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.btn { padding: 0.6rem 1.1rem; border-radius: 12px; border: 1px solid var(--line); background: var(--paper); font-weight: 700; } .btn.pri { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.kpi { display: grid; gap: 0.2rem; } .kpi small { color: var(--ink-3); font-weight: 600; } .kpi b { font-size: 1.9rem; font-weight: 800; line-height: 1.1; font-stretch: 85%; } .kpi svg { margin-top: 0.4rem; }
+.wx-big { display: flex; align-items: baseline; gap: 0.6rem; } .wx-big b { font-size: 2.8rem; line-height: 1; font-stretch: 80%; } .wx-big span { color: var(--ink-3); font-size: 1.1rem; }
+.donut-row { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 1.2rem; align-items: center; }
+.leg2 { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; font-size: 0.9rem; } .leg2 li { display: flex; align-items: center; gap: 0.5rem; } .leg2 i { width: 10px; height: 10px; border-radius: 3px; flex: none; } .leg2 b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.mini { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.1rem; }
+.mini li { display: flex; align-items: center; gap: 0.7rem; padding: 0.55rem 0; border-top: 1px solid var(--line); } .mini li:first-child { border-top: 0; }
+.mini .gl { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--chalk); color: var(--ink-2); flex: none; }
+.mini .t { display: grid; min-width: 0; flex: 1; } .mini .t b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.93rem; } .mini .t small { color: var(--ink-3); } .mini .r { font-weight: 700; font-size: 0.85rem; white-space: nowrap; }
+.sos { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.7rem; } .sos a { padding: 0.35rem 0.8rem; border-radius: 99px; background: var(--warn-bg); color: var(--chilli); font-weight: 800; text-decoration: none; font-size: 0.88rem; }
+.ring-wrap { display: flex; align-items: center; gap: 1rem; } .ring-wrap p { margin: 0; color: var(--ink-2); font-size: 0.9rem; }
+.dcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; }
+.dcard { display: grid; gap: 0.55rem; align-content: start; background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 1.1rem; transition: transform 0.2s, border-color 0.2s; } .dcard:hover { transform: translateY(-3px); border-color: var(--accent); }
+.dcard .banner { height: 86px; border-radius: 12px; display: flex; align-items: end; padding: 0.6rem 0.8rem; color: #fff; font-weight: 800; font-size: 1.25rem; font-stretch: 80%; }
+.dcard p { margin: 0; font-size: 0.9rem; color: var(--ink-2); } .dcard .tags { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+.tag { padding: 0.1rem 0.6rem; border-radius: 99px; font-size: 0.76rem; font-weight: 700; background: var(--chalk); border: 1px solid var(--line); color: var(--ink-2); }
+.tag.plannable { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.dcard .btns { display: flex; gap: 0.5rem; margin-top: 0.3rem; flex-wrap: wrap; }
+.tcard { display: grid; gap: 0.7rem; }
+.tcard .top { display: flex; justify-content: space-between; align-items: start; gap: 0.6rem; } .tcard h3 { font-size: 1.25rem; }
+.tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+.daylist { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; } .daylist li { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); gap: 0.6rem; font-size: 0.92rem; padding: 0.45rem 0; border-top: 1px solid var(--line); } .daylist b { color: var(--ink-3); }
+.nrow { display: flex; gap: 0.9rem; padding: 0.9rem 1rem; border-radius: 16px; background: var(--paper); border: 1px solid var(--line); width: 100%; text-align: left; align-items: start; }
+.nrow.unread { border-left: 4px solid var(--accent); } .nrow .gl { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; background: var(--chalk); } .nrow.warn .gl { background: var(--warn-bg); color: var(--chilli); } .nrow.go .gl { background: #d8f5e4; color: #0a5a30; }
+.nrow p { margin: 0.1rem 0 0; color: var(--ink-2); font-size: 0.92rem; } .nlist { display: grid; gap: 0.6rem; }
+.dmodal { width: min(560px, 100%); max-height: 88vh; overflow-y: auto; }
+.dmodal h2 { margin-bottom: 0.4rem; } .dmodal h4 { margin: 0.9rem 0 0.2rem; } .dmodal p, .dmodal li { color: var(--ink-2); font-size: 0.95rem; margin: 0.2rem 0; }
+@media (max-width: 960px) { .c3 { grid-column: span 6; } .c4, .c5, .c6, .c7, .c8 { grid-column: span 12; } .hero-trip { grid-template-columns: 1fr; } .donut-row { grid-template-columns: 1fr; justify-items: center; } .crumb { display: none; } }
+</style>
+
+<header class="nav" id="nav"></header>
+<div id="drawer"></div>
+<main class="page" id="app"></main>
+<div id="layer"></div>
+<div class="toast" id="toast" hidden></div>
+<footer class="foot">Prototype. Goa, Kolkata and Jaipur use a small built-in sample. Every other place is written by Claude from general knowledge when you ask for it, so check opening hours, locations and prices before you travel. The zip app uses live OpenStreetMap data, real map tiles and GPS.</footer>
+
+<script>
+const DATA = {"Goa":{"center":[15.4909,73.8278],"places":[{"id":"osm-n9000","name":"Basilica of Bom Jesus","lat":15.5009,"lng":73.9116,"category":"heritage","duration":75,"windows":[[540,1110]],"closed_days":[],"cost":0,"priority":5,"indoor":false,"note":"Church","hours_known":true,"ticket":"Free","website":""},{"id":"osm-n9001","name":"Se Cathedral","lat":15.509,"lng":73.9229,"category":"spiritual","duration":45,"windows":[[450,1080]],"closed_days":[],"cost":0,"priority":4,"indoor":false,"note":"Place of worship","hours_known":true,"ticket":"Free","website":""},{"id":"osm-n9002","name":"Fort Aguada","lat":15.4925,"lng":73.7736,"category":"heritage","duration":75,"windows":[[570,1080]],"closed_days":[],"cost":0,"priority":5,"indoor":false,"note":"Fort","hours_known":true,"ticket":"Free","website":""},{"id":"osm-n9003","name":"Chapora Fort","lat":15.6054,"lng":73.7366,"category":"heritage","duration":75,"windows":[[540,1050]],"closed_days":[],"cost":102,"priority":4,"indoor":false,"note":"Fort","hours_known":false,"ticket":"About Rs 102 (estimated, check the gate price)","website":""},{"id":"osm-n9004","name":"Baga Beach","lat":15.5553,"lng":73.7517,"category":"beach","duration":120,"windows":[[360,1140]],"closed_days":[],"cost":0,"priority":4,"indoor":false,"note":"Beach","hours_known":false,"ticket":"Free","website":""},{"id":"osm-n9005","name":"Calangute Beach","lat":15.544,"lng":73.7553,"category":"beach","duration":120,"windows":[[360,1140]],"closed_days":[],"cost":0,"priority":4,"indoor":false,"note":"Beach","hours_known":false,"ticket":"Free","website":""},{"id":"osm-n9006","name":"Anjuna Beach","lat":15.5736,"lng":73.7414,"category":"beach","duration":120,"windows":[[360,1140]],"closed_days":[],"cost":0,"priority":4,"indoor":false,"note":"Beach","hours_known":false,"ticket":"Free","website":""},{"id":"osm-n9007","name":"Fontainhas Latin Quarter","lat":15.4966,"lng":73.833,"category":"heritage","duration":75,"windows":[[540,1050]],"closed_days":[],"cost":0,"priority":5,"indoor":false,"note":"District","hours_known":false,"ticket":"Free","website":""},{"id":"osm-n9008","name":"Mapusa Market","lat":15.5909,"lng":73.8095,"category":"shopping","duration":90,"windows":[[480,1140]],"closed_days":[6],"cost":0,"priority":3,"indoor":false,"note":"Marketplace","hours_known":true,"ticket":"Free","website":""},{"id":"osm-n9009","name":"Panaji Church","lat":15.4989,"lng":73.8287,"category":"spiritual","duration":45,"windows":[[540,750],[960,1110]],"closed_days":[],"cost":0,"priority":4,"indoor":false,"note":"Place of worship","hours_known":true,"ticket":"Free","website":""},{"id":"osm-n9010","name":"Museum of Goa","lat":15.4817,"lng":73.8143,"category":"culture","duration":90,"windows":[[600,1080]],"closed_days":[],"cost":100,"priority":4,"indoor":true,"note":"Museum","hours_known":true,"ticket":"Rs 100 (from OpenStreetMap)","website":""},{"id":"osm-n9011","name":"Miramar Beach","lat":15.4825,"lng":73.8051,"category":"beach","duration":120,"windows":[[360,1140]],"closed_days":[],"cost":0,"priority":4,"indoor":false,"note":"Beach","hours_known":false,"ticket":"Free","website":""},{"id":"osm-n9012","name":"Reis Magos Fort","lat":15.5002,"lng":73.8082,"category":"heritage","duration":75,"windows":[[570,1050]],"closed_days":[0],"cost":50,"priority":4,"indoor":false,"note":"Fort","hours_known":true,"ticket":"Rs 50 (from OpenStreetMap)","website":""},{"id":"osm-n9013","name":"Mangueshi Temple","lat":15.4531,"lng":73.9724,"category":"spiritual","duration":45,"windows":[[360,1260]],"closed_days":[],"cost":0,"priority":4,"indoor":false,"note":"Place of worship","hours_known":true,"ticket":"Free","website":""}],"facilities":{"toilets":[{"id":"Goa-toilets-0","name":"Public washroom (sample)","lat":15.49949,"lng":73.90881,"type":"toilets","tags":{"female":"yes","male":"yes"}},{"id":"Goa-toilets-1","name":"Public washroom (sample)","lat":15.51021,"lng":73.91948,"type":"toilets","tags":{"unisex":"yes"}},{"id":"Goa-toilets-2","name":"Public washroom (sample)","lat":15.49279,"lng":73.77253,"type":"toilets","tags":{}},{"id":"Goa-toilets-3","name":"Public washroom (sample)","lat":15.60186,"lng":73.73666,"type":"toilets","tags":{"female":"yes","male":"yes"}},{"id":"Goa-toilets-4","name":"Public washroom (sample)","lat":15.5516,"lng":73.75117,"type":"toilets","tags":{"unisex":"yes"}},{"id":"Goa-toilets-5","name":"Public washroom (sample)","lat":15.54056,"lng":73.75203,"type":"toilets","tags":{}},{"id":"Goa-toilets-6","name":"Public washroom (sample)","lat":15.573,"lng":73.74401,"type":"toilets","tags":{"female":"yes","male":"yes"}},{"id":"Goa-toilets-7","name":"Public washroom (sample)","lat":15.49359,"lng":73.83079,"type":"toilets","tags":{"unisex":"yes"}},{"id":"Goa-toilets-8","name":"Public washroom (sample)","lat":15.59192,"lng":73.81308,"type":"toilets","tags":{}},{"id":"Goa-toilets-9","name":"Public washroom (sample)","lat":15.49952,"lng":73.82787,"type":"toilets","tags":{"female":"yes","male":"yes"}}],"pharmacy":[{"id":"Goa-pharmacy-0","name":"Pharmacy (sample)","lat":15.50471,"lng":73.90797,"type":"pharmacy","tags":{"hours":"08:00-22:00"}},{"id":"Goa-pharmacy-1","name":"Pharmacy (sample)","lat":15.51187,"lng":73.92122,"type":"pharmacy","tags":{"hours":"08:00-22:00"}},{"id":"Goa-pharmacy-2","name":"Pharmacy (sample)","lat":15.48965,"lng":73.77054,"type":"pharmacy","tags":{"hours":"08:00-22:00"}},{"id":"Goa-pharmacy-3","name":"Pharmacy (sample)","lat":15.60387,"lng":73.73913,"type":"pharmacy","tags":{"hours":"08:00-22:00"}},{"id":"Goa-pharmacy-4","name":"Pharmacy (sample)","lat":15.55275,"lng":73.75235,"type":"pharmacy","tags":{"hours":"08:00-22:00"}},{"id":"Goa-pharmacy-5","name":"Pharmacy (sample)","lat":15.54511,"lng":73.75428,"type":"pharmacy","tags":{"hours":"08:00-22:00"}},{"id":"Goa-pharmacy-6","name":"Pharmacy (sample)","lat":15.57398,"lng":73.7379,"type":"pharmacy","tags":{"hours":"08:00-22:00"}},{"id":"Goa-pharmacy-7","name":"Pharmacy (sample)","lat":15.49308,"lng":73.83065,"type":"pharmacy","tags":{"hours":"08:00-22:00"}},{"id":"Goa-pharmacy-8","name":"Pharmacy (sample)","lat":15.59234,"lng":73.80892,"type":"pharmacy","tags":{"hours":"08:00-22:00"}},{"id":"Goa-pharmacy-9","name":"Pharmacy (sample)","lat":15.49741,"lng":73.82938,"type":"pharmacy","tags":{"hours":"08:00-22:00"}}],"market":[{"id":"Goa-market-0","name":"Local market (sample)","lat":15.50053,"lng":73.91,"type":"market","tags":{}},{"id":"Goa-market-1","name":"Local market (sample)","lat":15.51136,"lng":73.92449,"type":"market","tags":{}},{"id":"Goa-market-2","name":"Local market (sample)","lat":15.49045,"lng":73.7742,"type":"market","tags":{}},{"id":"Goa-market-3","name":"Local market (sample)","lat":15.6056,"lng":73.7396,"type":"market","tags":{}},{"id":"Goa-market-4","name":"Local market (sample)","lat":15.55714,"lng":73.75,"type":"market","tags":{}},{"id":"Goa-market-5","name":"Local market (sample)","lat":15.54784,"lng":73.75224,"type":"market","tags":{}},{"id":"Goa-market-6","name":"Local market (sample)","lat":15.57294,"lng":73.74346,"type":"market","tags":{}},{"id":"Goa-market-7","name":"Local market (sample)","lat":15.49382,"lng":73.83291,"type":"market","tags":{}},{"id":"Goa-market-8","name":"Local market (sample)","lat":15.58721,"lng":73.81085,"type":"market","tags":{}},{"id":"Goa-market-9","name":"Local market (sample)","lat":15.50102,"lng":73.82928,"type":"market","tags":{}}],"rest":[{"id":"Goa-rest-0","name":"Park or quiet cafe (sample)","lat":15.5039,"lng":73.91011,"type":"rest","tags":{}},{"id":"Goa-rest-1","name":"Park or quiet cafe (sample)","lat":15.51056,"lng":73.92365,"type":"rest","tags":{}},{"id":"Goa-rest-2","name":"Park or quiet cafe (sample)","lat":15.49314,"lng":73.77325,"type":"rest","tags":{}},{"id":"Goa-rest-3","name":"Park or quiet cafe (sample)","lat":15.60812,"lng":73.74016,"type":"rest","tags":{}},{"id":"Goa-rest-4","name":"Park or quiet cafe (sample)","lat":15.55509,"lng":73.75301,"type":"rest","tags":{}},{"id":"Goa-rest-5","name":"Park or quiet cafe (sample)","lat":15.54049,"lng":73.75691,"type":"rest","tags":{}},{"id":"Goa-rest-6","name":"Park or quiet cafe (sample)","lat":15.57478,"lng":73.74534,"type":"rest","tags":{}},{"id":"Goa-rest-7","name":"Park or quiet cafe (sample)","lat":15.49918,"lng":73.83128,"type":"rest","tags":{}},{"id":"Goa-rest-8","name":"Park or quiet cafe (sample)","lat":15.58999,"lng":73.81085,"type":"rest","tags":{}},{"id":"Goa-rest-9","name":"Park or quiet cafe (sample)","lat":15.49508,"lng":73.82839,"type":"rest","tags":{}}],"atm":[{"id":"Goa-atm-0","name":"Bank ATM (sample)","lat":15.49824,"lng":73.90854,"type":"atm","tags":{}},{"id":"Goa-atm-1","name":"Bank ATM (sample)","lat":15.50547,"lng":73.92505,"type":"atm","tags":{}},{"id":"Goa-atm-2","name":"Bank ATM (sample)","lat":15.48953,"lng":73.77158,"type":"atm","tags":{}},{"id":"Goa-atm-3","name":"Bank ATM (sample)","lat":15.60453,"lng":73.73957,"type":"atm","tags":{}},{"id":"Goa-atm-4","name":"Bank ATM (sample)","lat":15.55194,"lng":73.75129,"type":"atm","tags":{}},{"id":"Goa-atm-5","name":"Bank ATM (sample)","lat":15.5444,"lng":73.75837,"type":"atm","tags":{}},{"id":"Goa-atm-6","name":"Bank ATM (sample)","lat":15.57615,"lng":73.74431,"type":"atm","tags":{}},{"id":"Goa-atm-7","name":"Bank ATM (sample)","lat":15.49483,"lng":73.83232,"type":"atm","tags":{}},{"id":"Goa-atm-8","name":"Bank ATM (sample)","lat":15.58977,"lng":73.81257,"type":"atm","tags":{}},{"id":"Goa-atm-9","name":"Bank ATM (sample)","lat":15.50256,"lng":73.82591,"type":"atm","tags":{}}],"help":[{"id":"Goa-help-0","name":"Police station or hospital (sample)","lat":15.49831,"lng":73.90946,"type":"help","tags":{}},{"id":"Goa-help-1","name":"Police station or hospital (sample)","lat":15.50687,"lng":73.92278,"type":"help","tags":{}},{"id":"Goa-help-2","name":"Police station or hospital (sample)","lat":15.49321,"lng":73.7717,"type":"help","tags":{}},{"id":"Goa-help-3","name":"Police station or hospital (sample)","lat":15.60143,"lng":73.73595,"type":"help","tags":{}},{"id":"Goa-help-4","name":"Police station or hospital (sample)","lat":15.55425,"lng":73.75223,"type":"help","tags":{}},{"id":"Goa-help-5","name":"Police station or hospital (sample)","lat":15.54762,"lng":73.75682,"type":"help","tags":{}},{"id":"Goa-help-6","name":"Police station or hospital (sample)","lat":15.57372,"lng":73.74234,"type":"help","tags":{}},{"id":"Goa-help-7","name":"Police station or hospital (sample)","lat":15.49801,"lng":73.82943,"type":"help","tags":{}},{"id":"Goa-help-8","name":"Police station or hospital (sample)","lat":15.5941,"lng":73.81174,"type":"help","tags":{}},{"id":"Goa-help-9","name":"Police station or hospital (sample)","lat":15.5019,"lng":73.83108,"type":"help","tags":{}}],"eat":[{"id":"Goa-eat-0","name":"Fish Curry Rice spot (sample)","lat":15.50004,"lng":73.91079,"type":"eat","tags":{}},{"id":"Goa-eat-1","name":"Prawn Balchao spot (sample)","lat":15.50583,"lng":73.92397,"type":"eat","tags":{}},{"id":"Goa-eat-2","name":"Bebinca spot (sample)","lat":15.489,"lng":73.77014,"type":"eat","tags":{}},{"id":"Goa-eat-3","name":"Fish Curry Rice spot (sample)","lat":15.60307,"lng":73.7339,"type":"eat","tags":{}},{"id":"Goa-eat-4","name":"Prawn Balchao spot (sample)","lat":15.55402,"lng":73.74812,"type":"eat","tags":{}},{"id":"Goa-eat-5","name":"Bebinca spot (sample)","lat":15.54,"lng":73.75251,"type":"eat","tags":{}},{"id":"Goa-eat-6","name":"Fish Curry Rice spot (sample)","lat":15.57041,"lng":73.74031,"type":"eat","tags":{}},{"id":"Goa-eat-7","name":"Prawn Balchao spot (sample)","lat":15.4928,"lng":73.83599,"type":"eat","tags":{}},{"id":"Goa-eat-8","name":"Bebinca spot (sample)","lat":15.59181,"lng":73.80669,"type":"eat","tags":{}},{"id":"Goa-eat-9","name":"Fish Curry Rice spot (sample)","lat":15.49692,"lng":73.82748,"type":"eat","tags":{}}],"transport":[{"id":"Goa-tr-0","name":"Madgaon railway station","lat":15.2733,"lng":73.9581,"type":"station","tags":{}},{"id":"Goa-tr-1","name":"Panaji Kadamba bus stand","lat":15.4989,"lng":73.8365,"type":"station","tags":{}}]},"sections":{"Understand":"Portuguese rule lasted until 1961 and shows in the churches, food and the Latin quarter of Panaji.","Get around":"Rent a scooter, use pre-paid taxis from the airport, or take local buses between towns.","Buy":"Mapusa market on Fridays is popular for spices, cashews and handicrafts.","Eat":"Goan cuisine blends Portuguese and Konkan influences. Try fish curry rice, prawn balchao, bebinca and sorpotel. Beach shacks serve fresh seafood.","Drink":"Feni, a spirit distilled from cashew or coconut, is the local drink.","Respect":"Dress modestly in churches and temples. Topless sunbathing and nudity are illegal on beaches.","Stay safe":"Petty theft and pickpocketing happen at crowded beaches and markets. Taxi scams are common near tourist spots, so agree the fare first. Women travelling alone should avoid empty beaches after dark. Riptides are dangerous, swim between the flags.","About":"Goa is India's smallest state by area and one of its best known beach destinations."},"weather":[32,22,5],"dishes":["fish curry rice","prawn balchao","bebinca"]},"Kolkata":{"center":[22.5726,88.3639],"places":[{"id":"kol-victoria","name":"Victoria Memorial","lat":22.5448,"lng":88.3426,"category":"heritage","duration":120,"windows":[[600,1020]],"closed_days":[0],"cost":30,"priority":5,"indoor":true,"note":"Go for the museum galleries, then walk the gardens.","hours_known":true,"ticket":"About Rs 30","website":""},{"id":"kol-howrah","name":"Howrah Bridge and Mullick Ghat flower market","lat":22.5851,"lng":88.3468,"category":"heritage","duration":60,"windows":[[300,1320]],"closed_days":[],"cost":0,"priority":4,"indoor":false,"note":"The flower market is liveliest before 9 am.","hours_known":true,"ticket":"Free","website":""},{"id":"kol-indianmuseum","name":"Indian Museum","lat":22.558,"lng":88.351,"category":"culture","duration":100,"windows":[[600,1020]],"closed_days":[0],"cost":50,"priority":4,"indoor":true,"note":"Oldest museum in the country.","hours_known":true,"ticket":"About Rs 50","website":""},{"id":"kol-dakshineswar","name":"Dakshineswar Kali Temple","lat":22.655,"lng":88.3573,"category":"spiritual","duration":75,"windows":[[360,750],[900,1230]],"closed_days":[],"cost":0,"priority":4,"indoor":false,"note":"Closed for a midday break, so plan morning or late afternoon.","hours_known":true,"ticket":"Free","website":""},{"id":"kol-belur","name":"Belur Math","lat":22.6325,"lng":88.3556,"category":"spiritual","duration":75,"windows":[[390,690],[960,1140]],"closed_days":[],"cost":0,"priority":3,"indoor":false,"note":"Short windows, easy to miss.","hours_known":true,"ticket":"Free","website":""},{"id":"kol-prinsep","name":"Prinsep Ghat","lat":22.5586,"lng":88.3304,"category":"nature","duration":60,"windows":[[360,1200]],"closed_days":[],"cost":0,"priority":3,"indoor":false,"note":"Best near sunset, on the river.","hours_known":true,"ticket":"Free","website":""},{"id":"kol-parkstreet","name":"Park Street food walk","lat":22.5535,"lng":88.3523,"category":"food","duration":90,"windows":[[660,1380]],"closed_days":[],"cost":600,"priority":4,"indoor":false,"note":"Roll, kebab, then a pastry from the old bakeries.","hours_known":true,"ticket":"About Rs 600","website":""},{"id":"kol-collegestreet","name":"College Street and Indian Coffee House","lat":22.5736,"lng":88.3639,"category":"culture","duration":90,"windows":[[600,1200]],"closed_days":[],"cost":150,"priority":4,"indoor":true,"note":"Book stalls plus the famous adda over coffee.","hours_known":true,"ticket":"About Rs 150","website":""},{"id":"kol-marble","name":"Marble Palace","lat":22.5826,"lng":88.3589,"category":"heritage","duration":60,"windows":[[600,960]],"closed_days":[0,3],"cost":0,"priority":3,"indoor":true,"note":"Entry needs a free permit from the tourism office.","hours_known":true,"ticket":"Free","website":""},{"id":"kol-kumartuli","name":"Kumartuli potters' quarter","lat":22.5994,"lng":88.3631,"category":"culture","duration":60,"windows":[[540,1080]],"closed_days":[],"cost":0,"priority":3,"indoor":false,"note":"Idol makers at work.","hours_known":true,"ticket":"Free","website":""},{"id":"kol-sciencecity","name":"Science City","lat":22.539,"lng":88.3957,"category":"culture","duration":180,"windows":[[540,1200]],"closed_days":[],"cost":100,"priority":3,"indoor":true,"note":"A good rain-day anchor.","hours_known":true,"ticket":"About Rs 100","website":""},{"id":"kol-ecopark","name":"Eco Park","lat":22.604,"lng":88.463,"category":"nature","duration":150,"windows":[[300,1140]],"closed_days":[],"cost":30,"priority":2,"indoor":false,"note":"Far out in New Town, only worth it with a free half day.","hours_known":true,"ticket":"About Rs 30","website":""},{"id":"kol-stpauls","name":"St. Paul's Cathedral","lat":22.5446,"lng":88.3465,"category":"heritage","duration":40,"windows":[[540,720],[900,1080]],"closed_days":[],"cost":0,"priority":2,"indoor":true,"note":"Pairs with Victoria Memorial.","hours_known":true,"ticket":"Free","website":""},{"id":"kol-newmarket","name":"New Market","lat":22.5619,"lng":88.3512,"category":"shopping","duration":90,"windows":[[600,1200]],"closed_days":[6],"cost":500,"priority":3,"indoor":true,"note":"Bargain hard.","hours_known":true,"ticket":"About Rs 500","website":""},{"id":"kol-kalighat","name":"Kalighat Temple","lat":22.52,"lng":88.3426,"category":"spiritual","duration":60,"windows":[[300,840],[1020,1320]],"closed_days":[],"cost":0,"priority":4,"indoor":false,"note":"Expect a queue on weekends.","hours_known":true,"ticket":"Free","website":""}],"facilities":{"toilets":[{"id":"Kolkata-toilets-0","name":"Public washroom (sample)","lat":22.54371,"lng":88.33958,"type":"toilets","tags":{"female":"yes","male":"yes"}},{"id":"Kolkata-toilets-1","name":"Public washroom (sample)","lat":22.58789,"lng":88.35074,"type":"toilets","tags":{"unisex":"yes"}},{"id":"Kolkata-toilets-2","name":"Public washroom (sample)","lat":22.55773,"lng":88.35087,"type":"toilets","tags":{}},{"id":"Kolkata-toilets-3","name":"Public washroom (sample)","lat":22.65169,"lng":88.35412,"type":"toilets","tags":{"female":"yes","male":"yes"}},{"id":"Kolkata-toilets-4","name":"Public washroom (sample)","lat":22.63124,"lng":88.35372,"type":"toilets","tags":{"unisex":"yes"}},{"id":"Kolkata-toilets-5","name":"Public washroom (sample)","lat":22.56123,"lng":88.32769,"type":"toilets","tags":{}},{"id":"Kolkata-toilets-6","name":"Public washroom (sample)","lat":22.54968,"lng":88.35591,"type":"toilets","tags":{"female":"yes","male":"yes"}},{"id":"Kolkata-toilets-7","name":"Public washroom (sample)","lat":22.57383,"lng":88.36107,"type":"toilets","tags":{"unisex":"yes"}},{"id":"Kolkata-toilets-8","name":"Public washroom (sample)","lat":22.58295,"lng":88.35512,"type":"toilets","tags":{}},{"id":"Kolkata-toilets-9","name":"Public washroom (sample)","lat":22.59962,"lng":88.36693,"type":"toilets","tags":{"female":"yes","male":"yes"}}],"pharmacy":[{"id":"Kolkata-pharmacy-0","name":"Pharmacy (sample)","lat":22.54771,"lng":88.34417,"type":"pharmacy","tags":{"hours":"08:00-22:00"}},{"id":"Kolkata-pharmacy-1","name":"Pharmacy (sample)","lat":22.58319,"lng":88.34573,"type":"pharmacy","tags":{"hours":"08:00-22:00"}},{"id":"Kolkata-pharmacy-2","name":"Pharmacy (sample)","lat":22.55534,"lng":88.35318,"type":"pharmacy","tags":{"hours":"08:00-22:00"}},{"id":"Kolkata-pharmacy-3","name":"Pharmacy (sample)","lat":22.65526,"lng":88.35953,"type":"pharmacy","tags":{"hours":"08:00-22:00"}},{"id":"Kolkata-pharmacy-4","name":"Pharmacy (sample)","lat":22.63114,"lng":88.35338,"type":"pharmacy","tags":{"hours":"08:00-22:00"}},{"id":"Kolkata-pharmacy-5","name":"Pharmacy (sample)","lat":22.56109,"lng":88.33428,"type":"pharmacy","tags":{"hours":"08:00-22:00"}},{"id":"Kolkata-pharmacy-6","name":"Pharmacy (sample)","lat":22.55632,"lng":88.35475,"type":"pharmacy","tags":{"hours":"08:00-22:00"}},{"id":"Kolkata-pharmacy-7","name":"Pharmacy (sample)","lat":22.57615,"lng":88.36582,"type":"pharmacy","tags":{"hours":"08:00-22:00"}},{"id":"Kolkata-pharmacy-8","name":"Pharmacy (sample)","lat":22.58041,"lng":88.35904,"type":"pharmacy","tags":{"hours":"08:00-22:00"}},{"id":"Kolkata-pharmacy-9","name":"Pharmacy (sample)","lat":22.59824,"lng":88.35933,"type":"pharmacy","tags":{"hours":"08:00-22:00"}}],"market":[{"id":"Kolkata-market-0","name":"Local market (sample)","lat":22.54102,"lng":88.34084,"type":"market","tags":{}},{"id":"Kolkata-market-1","name":"Local market (sample)","lat":22.58317,"lng":88.34834,"type":"market","tags":{}},{"id":"Kolkata-market-2","name":"Local market (sample)","lat":22.56165,"lng":88.35058,"type":"market","tags":{}},{"id":"Kolkata-market-3","name":"Local market (sample)","lat":22.6585,"lng":88.3612,"type":"market","tags":{}},{"id":"Kolkata-market-4","name":"Local market (sample)","lat":22.63614,"lng":88.35452,"type":"market","tags":{}},{"id":"Kolkata-market-5","name":"Local market (sample)","lat":22.55636,"lng":88.32821,"type":"market","tags":{}},{"id":"Kolkata-market-6","name":"Local market (sample)","lat":22.55107,"lng":88.34993,"type":"market","tags":{}},{"id":"Kolkata-market-7","name":"Local market (sample)","lat":22.57459,"lng":88.3671,"type":"market","tags":{}},{"id":"Kolkata-market-8","name":"Local market (sample)","lat":22.58532,"lng":88.35874,"type":"market","tags":{}},{"id":"Kolkata-market-9","name":"Local market (sample)","lat":22.60062,"lng":88.3655,"type":"market","tags":{}}],"rest":[{"id":"Kolkata-rest-0","name":"Park or quiet cafe (sample)","lat":22.54148,"lng":88.34388,"type":"rest","tags":{}},{"id":"Kolkata-rest-1","name":"Park or quiet cafe (sample)","lat":22.58838,"lng":88.34906,"type":"rest","tags":{}},{"id":"Kolkata-rest-2","name":"Park or quiet cafe (sample)","lat":22.56,"lng":88.35082,"type":"rest","tags":{}},{"id":"Kolkata-rest-3","name":"Park or quiet cafe (sample)","lat":22.65243,"lng":88.35961,"type":"rest","tags":{}},{"id":"Kolkata-rest-4","name":"Park or quiet cafe (sample)","lat":22.63116,"lng":88.35801,"type":"rest","tags":{}},{"id":"Kolkata-rest-5","name":"Park or quiet cafe (sample)","lat":22.56237,"lng":88.32957,"type":"rest","tags":{}},{"id":"Kolkata-rest-6","name":"Park or quiet cafe (sample)","lat":22.55271,"lng":88.35587,"type":"rest","tags":{}},{"id":"Kolkata-rest-7","name":"Park or quiet cafe (sample)","lat":22.5754,"lng":88.36126,"type":"rest","tags":{}},{"id":"Kolkata-rest-8","name":"Park or quiet cafe (sample)","lat":22.57962,"lng":88.35611,"type":"rest","tags":{}},{"id":"Kolkata-rest-9","name":"Park or quiet cafe (sample)","lat":22.60264,"lng":88.36555,"type":"rest","tags":{}}],"atm":[{"id":"Kolkata-atm-0","name":"Bank ATM (sample)","lat":22.54197,"lng":88.34521,"type":"atm","tags":{}},{"id":"Kolkata-atm-1","name":"Bank ATM (sample)","lat":22.58894,"lng":88.34806,"type":"atm","tags":{}},{"id":"Kolkata-atm-2","name":"Bank ATM (sample)","lat":22.5568,"lng":88.35139,"type":"atm","tags":{}},{"id":"Kolkata-atm-3","name":"Bank ATM (sample)","lat":22.65205,"lng":88.35341,"type":"atm","tags":{}},{"id":"Kolkata-atm-4","name":"Bank ATM (sample)","lat":22.63627,"lng":88.3568,"type":"atm","tags":{}},{"id":"Kolkata-atm-5","name":"Bank ATM (sample)","lat":22.55881,"lng":88.33387,"type":"atm","tags":{}},{"id":"Kolkata-atm-6","name":"Bank ATM (sample)","lat":22.55297,"lng":88.35527,"type":"atm","tags":{}},{"id":"Kolkata-atm-7","name":"Bank ATM (sample)","lat":22.57621,"lng":88.36159,"type":"atm","tags":{}},{"id":"Kolkata-atm-8","name":"Bank ATM (sample)","lat":22.58061,"lng":88.35724,"type":"atm","tags":{}},{"id":"Kolkata-atm-9","name":"Bank ATM (sample)","lat":22.59732,"lng":88.36379,"type":"atm","tags":{}}],"help":[{"id":"Kolkata-help-0","name":"Police station or hospital (sample)","lat":22.54287,"lng":88.34195,"type":"help","tags":{}},{"id":"Kolkata-help-1","name":"Police station or hospital (sample)","lat":22.58215,"lng":88.35008,"type":"help","tags":{}},{"id":"Kolkata-help-2","name":"Police station or hospital (sample)","lat":22.55683,"lng":88.35067,"type":"help","tags":{}},{"id":"Kolkata-help-3","name":"Police station or hospital (sample)","lat":22.65567,"lng":88.36053,"type":"help","tags":{}},{"id":"Kolkata-help-4","name":"Police station or hospital (sample)","lat":22.63187,"lng":88.35894,"type":"help","tags":{}},{"id":"Kolkata-help-5","name":"Police station or hospital (sample)","lat":22.55861,"lng":88.33065,"type":"help","tags":{}},{"id":"Kolkata-help-6","name":"Police station or hospital (sample)","lat":22.55369,"lng":88.34845,"type":"help","tags":{}},{"id":"Kolkata-help-7","name":"Police station or hospital (sample)","lat":22.57312,"lng":88.36136,"type":"help","tags":{}},{"id":"Kolkata-help-8","name":"Police station or hospital (sample)","lat":22.57863,"lng":88.36129,"type":"help","tags":{}},{"id":"Kolkata-help-9","name":"Police station or hospital (sample)","lat":22.59678,"lng":88.36289,"type":"help","tags":{}}],"eat":[{"id":"Kolkata-eat-0","name":"Kathi Roll spot (sample)","lat":22.5466,"lng":88.34305,"type":"eat","tags":{}},{"id":"Kolkata-eat-1","name":"Phuchka spot (sample)","lat":22.58371,"lng":88.34695,"type":"eat","tags":{}},{"id":"Kolkata-eat-2","name":"Mishti Doi spot (sample)","lat":22.55844,"lng":88.35327,"type":"eat","tags":{}},{"id":"Kolkata-eat-3","name":"Kathi Roll spot (sample)","lat":22.65185,"lng":88.35778,"type":"eat","tags":{}},{"id":"Kolkata-eat-4","name":"Phuchka spot (sample)","lat":22.63049,"lng":88.35382,"type":"eat","tags":{}},{"id":"Kolkata-eat-5","name":"Mishti Doi spot (sample)","lat":22.56078,"lng":88.33046,"type":"eat","tags":{}},{"id":"Kolkata-eat-6","name":"Kathi Roll spot (sample)","lat":22.55399,"lng":88.35438,"type":"eat","tags":{}},{"id":"Kolkata-eat-7","name":"Phuchka spot (sample)","lat":22.5769,"lng":88.36345,"type":"eat","tags":{}},{"id":"Kolkata-eat-8","name":"Mishti Doi spot (sample)","lat":22.5835,"lng":88.35894,"type":"eat","tags":{}},{"id":"Kolkata-eat-9","name":"Kathi Roll spot (sample)","lat":22.5995,"lng":88.36464,"type":"eat","tags":{}}],"transport":[{"id":"Kolkata-tr-0","name":"Howrah Junction","lat":22.5839,"lng":88.3426,"type":"station","tags":{}},{"id":"Kolkata-tr-1","name":"Sealdah station","lat":22.5675,"lng":88.3706,"type":"station","tags":{}}]},"sections":{"About":"Kolkata is the cultural capital of eastern India, known for colonial buildings, tram lines, book streets and sweets.","Eat":"Try kathi rolls on Park Street, phuchka (the local pani puri), rosogolla and mishti doi, and Bengali fish meals with rice. Tea in a clay cup (bhar) is a street staple.","Respect":"Dress modestly at temples. Shoes come off at most religious sites. During Durga Puja the city is at its busiest, so book early.","Get around":"The metro is the fastest way across the city. Yellow taxis and app cabs are everywhere. Trams are slow but charming.","Buy":"New Market for clothes and gifts, College Street for books, and Gariahat for sarees and street shopping.","Stay safe":"Pickpocketing happens in crowded buses, trams and markets. Agree the fare or ask for the meter in taxis. Avoid empty lanes late at night."},"weather":[26,14,3],"dishes":["kathi roll","phuchka","mishti doi"]},"Jaipur":{"center":[26.9124,75.7873],"places":[{"id":"jai-amber","name":"Amber Fort","lat":26.9855,"lng":75.8513,"category":"heritage","duration":150,"windows":[[480,1050]],"closed_days":[],"cost":100,"priority":5,"indoor":false,"note":"Go early to beat the heat and the crowds.","hours_known":true,"ticket":"About Rs 100","website":""},{"id":"jai-citypalace","name":"City Palace","lat":26.9258,"lng":75.8237,"category":"heritage","duration":120,"windows":[[570,1020]],"closed_days":[],"cost":200,"priority":5,"indoor":true,"note":"Museum rooms are indoors, courtyards are not.","hours_known":true,"ticket":"About Rs 200","website":""},{"id":"jai-hawamahal","name":"Hawa Mahal","lat":26.9239,"lng":75.8267,"category":"heritage","duration":45,"windows":[[540,990]],"closed_days":[],"cost":50,"priority":4,"indoor":false,"note":"Best photographed from the cafes across the road.","hours_known":true,"ticket":"About Rs 50","website":""},{"id":"jai-jantar","name":"Jantar Mantar","lat":26.9247,"lng":75.8246,"category":"culture","duration":60,"windows":[[540,990]],"closed_days":[],"cost":50,"priority":3,"indoor":false,"note":"A hire guide makes the instruments make sense.","hours_known":true,"ticket":"About Rs 50","website":""},{"id":"jai-nahargarh","name":"Nahargarh Fort sunset","lat":26.9373,"lng":75.8155,"category":"nature","duration":120,"windows":[[600,1200]],"closed_days":[],"cost":50,"priority":3,"indoor":false,"note":"Sunset over the city.","hours_known":true,"ticket":"About Rs 50","website":""},{"id":"jai-jalmahal","name":"Jal Mahal viewpoint","lat":26.9535,"lng":75.8466,"category":"nature","duration":30,"windows":[[360,1200]],"closed_days":[],"cost":0,"priority":2,"indoor":false,"note":"Photo stop on the way to Amber.","hours_known":true,"ticket":"Free","website":""},{"id":"jai-albert","name":"Albert Hall Museum","lat":26.9116,"lng":75.8195,"category":"culture","duration":75,"windows":[[540,1020]],"closed_days":[],"cost":40,"priority":3,"indoor":true,"note":"Lovely building, compact collection.","hours_known":true,"ticket":"About Rs 40","website":""},{"id":"jai-johari","name":"Johari Bazaar","lat":26.919,"lng":75.8258,"category":"shopping","duration":90,"windows":[[630,1200]],"closed_days":[6],"cost":500,"priority":3,"indoor":false,"note":"Jewellery, textiles and lac bangles.","hours_known":true,"ticket":"About Rs 500","website":""},{"id":"jai-masalachowk","name":"Masala Chowk food court","lat":26.9115,"lng":75.819,"category":"food","duration":60,"windows":[[660,1380]],"closed_days":[],"cost":300,"priority":3,"indoor":false,"note":"Kachori, ghewar, lassi in one place.","hours_known":true,"ticket":"About Rs 300","website":""}],"facilities":{"toilets":[{"id":"Jaipur-toilets-0","name":"Public washroom (sample)","lat":26.98512,"lng":75.85157,"type":"toilets","tags":{"female":"yes","male":"yes"}},{"id":"Jaipur-toilets-1","name":"Public washroom (sample)","lat":26.92562,"lng":75.82723,"type":"toilets","tags":{"unisex":"yes"}},{"id":"Jaipur-toilets-2","name":"Public washroom (sample)","lat":26.92549,"lng":75.82971,"type":"toilets","tags":{}},{"id":"Jaipur-toilets-3","name":"Public washroom (sample)","lat":26.92824,"lng":75.82268,"type":"toilets","tags":{"female":"yes","male":"yes"}},{"id":"Jaipur-toilets-4","name":"Public washroom (sample)","lat":26.93778,"lng":75.81905,"type":"toilets","tags":{"unisex":"yes"}},{"id":"Jaipur-toilets-5","name":"Public washroom (sample)","lat":26.95622,"lng":75.8437,"type":"toilets","tags":{}},{"id":"Jaipur-toilets-6","name":"Public washroom (sample)","lat":26.90857,"lng":75.81904,"type":"toilets","tags":{"female":"yes","male":"yes"}},{"id":"Jaipur-toilets-7","name":"Public washroom (sample)","lat":26.91558,"lng":75.82373,"type":"toilets","tags":{"unisex":"yes"}},{"id":"Jaipur-toilets-8","name":"Public washroom (sample)","lat":26.90808,"lng":75.82036,"type":"toilets","tags":{}}],"pharmacy":[{"id":"Jaipur-pharmacy-0","name":"Pharmacy (sample)","lat":26.98777,"lng":75.85448,"type":"pharmacy","tags":{"hours":"08:00-22:00"}},{"id":"Jaipur-pharmacy-1","name":"Pharmacy (sample)","lat":26.92304,"lng":75.82543,"type":"pharmacy","tags":{"hours":"08:00-22:00"}},{"id":"Jaipur-pharmacy-2","name":"Pharmacy (sample)","lat":26.92518,"lng":75.82384,"type":"pharmacy","tags":{"hours":"08:00-22:00"}},{"id":"Jaipur-pharmacy-3","name":"Pharmacy (sample)","lat":26.92776,"lng":75.82834,"type":"pharmacy","tags":{"hours":"08:00-22:00"}},{"id":"Jaipur-pharmacy-4","name":"Pharmacy (sample)","lat":26.93506,"lng":75.81912,"type":"pharmacy","tags":{"hours":"08:00-22:00"}},{"id":"Jaipur-pharmacy-5","name":"Pharmacy (sample)","lat":26.95269,"lng":75.8465,"type":"pharmacy","tags":{"hours":"08:00-22:00"}},{"id":"Jaipur-pharmacy-6","name":"Pharmacy (sample)","lat":26.91552,"lng":75.82216,"type":"pharmacy","tags":{"hours":"08:00-22:00"}},{"id":"Jaipur-pharmacy-7","name":"Pharmacy (sample)","lat":26.91629,"lng":75.82525,"type":"pharmacy","tags":{"hours":"08:00-22:00"}},{"id":"Jaipur-pharmacy-8","name":"Pharmacy (sample)","lat":26.91162,"lng":75.81771,"type":"pharmacy","tags":{"hours":"08:00-22:00"}}],"market":[{"id":"Jaipur-market-0","name":"Local market (sample)","lat":26.98307,"lng":75.84985,"type":"market","tags":{}},{"id":"Jaipur-market-1","name":"Local market (sample)","lat":26.92758,"lng":75.81986,"type":"market","tags":{}},{"id":"Jaipur-market-2","name":"Local market (sample)","lat":26.92433,"lng":75.82622,"type":"market","tags":{}},{"id":"Jaipur-market-3","name":"Local market (sample)","lat":26.92084,"lng":75.82325,"type":"market","tags":{}},{"id":"Jaipur-market-4","name":"Local market (sample)","lat":26.93829,"lng":75.8156,"type":"market","tags":{}},{"id":"Jaipur-market-5","name":"Local market (sample)","lat":26.95001,"lng":75.85048,"type":"market","tags":{}},{"id":"Jaipur-market-6","name":"Local market (sample)","lat":26.91391,"lng":75.82327,"type":"market","tags":{}},{"id":"Jaipur-market-7","name":"Local market (sample)","lat":26.91584,"lng":75.82392,"type":"market","tags":{}},{"id":"Jaipur-market-8","name":"Local market (sample)","lat":26.90782,"lng":75.82123,"type":"market","tags":{}}],"rest":[{"id":"Jaipur-rest-0","name":"Park or quiet cafe (sample)","lat":26.98366,"lng":75.84834,"type":"rest","tags":{}},{"id":"Jaipur-rest-1","name":"Park or quiet cafe (sample)","lat":26.92518,"lng":75.82699,"type":"rest","tags":{}},{"id":"Jaipur-rest-2","name":"Park or quiet cafe (sample)","lat":26.92645,"lng":75.82477,"type":"rest","tags":{}},{"id":"Jaipur-rest-3","name":"Park or quiet cafe (sample)","lat":26.92189,"lng":75.82795,"type":"rest","tags":{}},{"id":"Jaipur-rest-4","name":"Park or quiet cafe (sample)","lat":26.93786,"lng":75.8171,"type":"rest","tags":{}},{"id":"Jaipur-rest-5","name":"Park or quiet cafe (sample)","lat":26.95022,"lng":75.84306,"type":"rest","tags":{}},{"id":"Jaipur-rest-6","name":"Park or quiet cafe (sample)","lat":26.91311,"lng":75.8189,"type":"rest","tags":{}},{"id":"Jaipur-rest-7","name":"Park or quiet cafe (sample)","lat":26.91558,"lng":75.82931,"type":"rest","tags":{}},{"id":"Jaipur-rest-8","name":"Park or quiet cafe (sample)","lat":26.91258,"lng":75.82141,"type":"rest","tags":{}}],"atm":[{"id":"Jaipur-atm-0","name":"Bank ATM (sample)","lat":26.98217,"lng":75.85415,"type":"atm","tags":{}},{"id":"Jaipur-atm-1","name":"Bank ATM (sample)","lat":26.92233,"lng":75.8266,"type":"atm","tags":{}},{"id":"Jaipur-atm-2","name":"Bank ATM (sample)","lat":26.92353,"lng":75.82541,"type":"atm","tags":{}},{"id":"Jaipur-atm-3","name":"Bank ATM (sample)","lat":26.92512,"lng":75.82801,"type":"atm","tags":{}},{"id":"Jaipur-atm-4","name":"Bank ATM (sample)","lat":26.93544,"lng":75.81253,"type":"atm","tags":{}},{"id":"Jaipur-atm-5","name":"Bank ATM (sample)","lat":26.95372,"lng":75.84451,"type":"atm","tags":{}},{"id":"Jaipur-atm-6","name":"Bank ATM (sample)","lat":26.90848,"lng":75.81679,"type":"atm","tags":{}},{"id":"Jaipur-atm-7","name":"Bank ATM (sample)","lat":26.9154,"lng":75.82341,"type":"atm","tags":{}},{"id":"Jaipur-atm-8","name":"Bank ATM (sample)","lat":26.91,"lng":75.81744,"type":"atm","tags":{}}],"help":[{"id":"Jaipur-help-0","name":"Police station or hospital (sample)","lat":26.98758,"lng":75.84962,"type":"help","tags":{}},{"id":"Jaipur-help-1","name":"Police station or hospital (sample)","lat":26.9258,"lng":75.82112,"type":"help","tags":{}},{"id":"Jaipur-help-2","name":"Police station or hospital (sample)","lat":26.92268,"lng":75.82285,"type":"help","tags":{}},{"id":"Jaipur-help-3","name":"Police station or hospital (sample)","lat":26.9227,"lng":75.82072,"type":"help","tags":{}},{"id":"Jaipur-help-4","name":"Police station or hospital (sample)","lat":26.93916,"lng":75.81591,"type":"help","tags":{}},{"id":"Jaipur-help-5","name":"Police station or hospital (sample)","lat":26.95102,"lng":75.8464,"type":"help","tags":{}},{"id":"Jaipur-help-6","name":"Police station or hospital (sample)","lat":26.91508,"lng":75.81635,"type":"help","tags":{}},{"id":"Jaipur-help-7","name":"Police station or hospital (sample)","lat":26.92155,"lng":75.82526,"type":"help","tags":{}},{"id":"Jaipur-help-8","name":"Police station or hospital (sample)","lat":26.91146,"lng":75.82168,"type":"help","tags":{}}],"eat":[{"id":"Jaipur-eat-0","name":"Dal Baati Churma spot (sample)","lat":26.98464,"lng":75.85135,"type":"eat","tags":{}},{"id":"Jaipur-eat-1","name":"Pyaaz Kachori spot (sample)","lat":26.9273,"lng":75.82756,"type":"eat","tags":{}},{"id":"Jaipur-eat-2","name":"Ghewar spot (sample)","lat":26.92264,"lng":75.82936,"type":"eat","tags":{}},{"id":"Jaipur-eat-3","name":"Dal Baati Churma spot (sample)","lat":26.92635,"lng":75.82569,"type":"eat","tags":{}},{"id":"Jaipur-eat-4","name":"Pyaaz Kachori spot (sample)","lat":26.93654,"lng":75.81428,"type":"eat","tags":{}},{"id":"Jaipur-eat-5","name":"Ghewar spot (sample)","lat":26.94994,"lng":75.84364,"type":"eat","tags":{}},{"id":"Jaipur-eat-6","name":"Dal Baati Churma spot (sample)","lat":26.90817,"lng":75.82143,"type":"eat","tags":{}},{"id":"Jaipur-eat-7","name":"Pyaaz Kachori spot (sample)","lat":26.91704,"lng":75.82311,"type":"eat","tags":{}},{"id":"Jaipur-eat-8","name":"Ghewar spot (sample)","lat":26.90818,"lng":75.82173,"type":"eat","tags":{}}],"transport":[{"id":"Jaipur-tr-0","name":"Jaipur Junction","lat":26.9196,"lng":75.7878,"type":"station","tags":{}},{"id":"Jaipur-tr-1","name":"Sindhi Camp bus stand","lat":26.9203,"lng":75.7956,"type":"station","tags":{}}]},"sections":{"About":"Jaipur, the Pink City, is known for its forts, palaces and bazaars. It is the gateway to Rajasthan.","Eat":"Try dal baati churma, pyaaz kachori for breakfast, mawa kachori, ghewar in the monsoon months, and a sweet lassi.","Respect":"Cover shoulders and knees at temples and palaces. Ask before photographing people.","Get around":"Auto-rickshaws and app cabs are the easiest. Bargain or use the meter.","Buy":"Johari Bazaar for jewellery, Bapu Bazaar for textiles and mojari shoes, Tripolia Bazaar for lac bangles.","Stay safe":"Touts and gem scams target tourists, so do not follow anyone offering a free guide. Rickshaw drivers may take you to shops for commission. Pickpockets work crowded bazaars."},"weather":[23,9,2],"dishes":["dal baati churma","pyaaz kachori","ghewar"]}};
+const WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const hhmm = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const $ = (s) => document.querySelector(s);
+const PACE = {
+  relaxed: { maxStops: 3, buffer: 25, ratio: 0.22, start: 600, end: 1080, hint: "3 stops a day, long rests" },
+  balanced: { maxStops: 4, buffer: 15, ratio: 0.3, start: 570, end: 1140, hint: "4 stops a day" },
+  packed: { maxStops: 6, buffer: 8, ratio: 0.4, start: 510, end: 1230, hint: "up to 6 stops a day" },
+};
+const LUNCH_FROM = 735, LUNCH_MIN = 50, MAX_ITER = 200;
+const CATS = { heritage: "Heritage", culture: "Museums and culture", food: "Food", nature: "Nature and parks", beach: "Beaches", mountain: "Mountains and views", spiritual: "Temples and churches", shopping: "Markets and shopping" };
+const CITIES = {};
+for (const [c, d] of Object.entries(DATA)) CITIES[c] = d.places.map((p) => ({ ...p }));
+/* ---------- travel ---------- */
+const SPEED = { cab: 24, transit: 16, walk: 4.5 }, FIXED = { cab: 6, transit: 12, walk: 0 }, DETOUR = 1.35;
+function haversine(a, b) {
+  const r = 6371, rad = Math.PI / 180;
+  const p1 = a.lat * rad, p2 = b.lat * rad, dp = p2 - p1, dl = (b.lng - a.lng) * rad;
+  const h = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
+  return 2 * r * Math.asin(Math.sqrt(h));
+}
+function makeTravel(mode, travelers) {
+  const cache = new Map();
+  return {
+    leg(a, b) {
+      const k = a.id + "|" + b.id;
+      if (cache.has(k)) return cache.get(k);
+      const km = Math.round(haversine(a, b) * DETOUR * 10) / 10;
+      const minutes = Math.round((km / SPEED[mode]) * 60) + FIXED[mode];
+      const cost = mode === "walk" ? 0 : mode === "cab" ? Math.round(Math.ceil(travelers / 4) * (40 + 14 * km)) : Math.round(travelers * (10 + 2 * km));
+      const leg = { minutes, km, cost };
+      cache.set(k, leg);
+      return leg;
+    },
+  };
+}
+
+/* ---------- engine (same logic as the FastAPI version) ---------- */
+function firstFit(p, t) {
+  for (const [o, c] of [...p.windows].sort((x, y) => x[0] - y[0])) {
+    const s = Math.max(t, o);
+    if (s + p.duration <= c) return s;
+  }
+  return null;
+}
+function simulate(order, wd, cfg, tm) {
+  let t = cfg.start, prev = null, lunch = null, transit = 0, waitTotal = 0, bufTotal = 0, visit = 0;
+  const stops = [], viol = [];
+  order.forEach((p, i) => {
+    if (!lunch && t >= LUNCH_FROM) { lunch = { start: t, end: t + LUNCH_MIN }; t += LUNCH_MIN; }
+    let leg = null;
+    if (prev) { leg = tm.leg(prev, p); t += leg.minutes; transit += leg.minutes; }
+    const arrive = t; let start = arrive;
+    if (wd !== null && p.closed_days.includes(wd)) viol.push({ id: p.id, kind: "closed_day", msg: `${p.name} is closed on ${WD[wd]}s.` });
+    else { const f = firstFit(p, arrive); if (f === null) viol.push({ id: p.id, kind: "closes_before", msg: `${p.name} will be closed by ${hhmm(arrive)} or before you finish.` }); else start = f; }
+    const wait = start - arrive; waitTotal += wait;
+    const depart = start + p.duration; visit += p.duration;
+    const buf = i === order.length - 1 ? 0 : cfg.buffer; bufTotal += buf;
+    stops.push({ place: p, leg, arrive, start, depart, wait, buffer: buf });
+    t = depart + buf; prev = p;
+  });
+  const end = stops.length ? stops[stops.length - 1].depart : cfg.start;
+  const span = Math.max(end - cfg.start, 1);
+  const ratio = stops.length ? transit / span : 0;
+  if (stops.length && end > cfg.end) viol.push({ id: stops[stops.length - 1].place.id, kind: "late_end", msg: `Day runs until ${hhmm(end)}, past your ${hhmm(cfg.end)} limit.` });
+  if (stops.length > 1 && ratio > cfg.ratio) {
+    const worst = stops.filter((s) => s.leg).reduce((a, b) => (b.leg.minutes > a.leg.minutes ? b : a));
+    viol.push({ id: worst.place.id, kind: "transit_heavy", msg: `${Math.round(ratio * 100)}% of this day is spent travelling.` });
+  }
+  let score = 100 - 30 * viol.length - 5 * stops.filter((s) => s.wait > 45).length;
+  score -= Math.round(Math.max(0, ratio - cfg.ratio * 0.7) * 40);
+  return { stops, lunch, viol, m: { start: cfg.start, end, visit, transit, buffer: bufTotal, wait: waitTotal, ratio: Math.round(ratio * 100) / 100, feas: Math.max(0, Math.min(100, score)) } };
+}
+function* perms(a) {
+  if (a.length <= 1) { yield a.slice(); return; }
+  for (let i = 0; i < a.length; i++) { const rest = a.slice(0, i).concat(a.slice(i + 1)); for (const p of perms(rest)) yield [a[i], ...p]; }
+}
+function nearest(places, tm) {
+  const left = [...places].sort((a, b) => Math.min(...a.windows.map((w) => w[0])) - Math.min(...b.windows.map((w) => w[0])));
+  const out = [left.shift()];
+  while (left.length) {
+    let bi = 0;
+    left.forEach((p, i) => { if (tm.leg(out[out.length - 1], p).minutes < tm.leg(out[out.length - 1], left[bi]).minutes) bi = i; });
+    out.push(left.splice(bi, 1)[0]);
+  }
+  return out;
+}
+function bestOrder(places, wd, cfg, tm) {
+  if (!places.length) return [];
+  const cands = places.length <= 6 ? perms(places) : [nearest(places, tm)];
+  let best = places, bestKey = null;
+  for (const o of cands) {
+    const r = simulate(o, wd, cfg, tm), key = [r.viol.length, r.m.transit + r.m.wait];
+    if (!bestKey || key[0] < bestKey[0] || (key[0] === bestKey[0] && key[1] < bestKey[1])) { best = o; bestKey = key; }
+  }
+  return best;
+}
+function cluster(places, k, cap) {
+  if (!places.length) return Array.from({ length: k }, () => []);
+  const lat0 = (places.reduce((a, p) => a + p.lat, 0) / places.length) * (Math.PI / 180);
+  const pt = {}; places.forEach((p) => (pt[p.id] = [p.lng * Math.cos(lat0), p.lat]));
+  const d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const centers = [pt[places[0].id]];
+  while (centers.length < Math.min(k, places.length)) {
+    const far = places.reduce((a, b) => (Math.min(...centers.map((c) => d(pt[b.id], c))) > Math.min(...centers.map((c) => d(pt[a.id], c))) ? b : a));
+    centers.push(pt[far.id]);
+  }
+  while (centers.length < k) centers.push(centers[0]);
+  let groups = [];
+  for (let it = 0; it < 8; it++) {
+    groups = Array.from({ length: k }, () => []);
+    places.forEach((p) => { let bi = 0; centers.forEach((c, i) => { if (d(pt[p.id], c) < d(pt[p.id], centers[bi])) bi = i; }); groups[bi].push(p); });
+    groups.forEach((g, i) => { if (g.length) centers[i] = [g.reduce((a, p) => a + pt[p.id][0], 0) / g.length, g.reduce((a, p) => a + pt[p.id][1], 0) / g.length]; });
+  }
+  for (;;) {
+    const big = groups.findIndex((g) => g.length > cap);
+    if (big < 0) break;
+    const mover = groups[big].reduce((a, b) => (d(pt[b.id], centers[big]) > d(pt[a.id], centers[big]) ? b : a));
+    const room = groups.map((g, i) => i).filter((i) => i !== big && groups[i].length < cap);
+    if (!room.length) break;
+    groups[big] = groups[big].filter((p) => p.id !== mover.id);
+    const to = room.reduce((a, b) => (d(pt[mover.id], centers[b]) < d(pt[mover.id], centers[a]) ? b : a));
+    groups[to].push(mover);
+  }
+  return groups.sort((a, b) => b.reduce((s, p) => s + p.priority, 0) - a.reduce((s, p) => s + p.priority, 0));
+}
+
+
+
+/* ---------- price model (India tier, USD 1 = Rs 85) ---------- */
+const STAY_LEVELS = { dorm: 600, budget: 1350, mid: 3200, comfort: 7200, luxury: 15300 };
+const STAY_NAMES = { dorm: "Dorm bed", budget: "Budget room", mid: "Mid-range", comfort: "Comfort", luxury: "Luxury" };
+function nightly(stay, pf = 1) {
+  const lo = +stay.min || 0, hi = +stay.max || 0;
+  if (lo || hi) return [lo && hi ? Math.round((lo + hi) / 2) : hi ? Math.round(hi * 0.8) : Math.round(lo * 1.2), "your price range"];
+  let up = (stay.amenities || []).reduce((a, k) => a + ({ breakfast: 0.08, kitchen: 0.12, private_bathroom: 0.08, pool: 0.15 }[k] || 0), 0);
+  if (stay.ac === "ac" && ["dorm", "budget", "mid"].includes(stay.tier)) up += 0.18;
+  if (stay.ac === "non_ac" && ["budget", "mid"].includes(stay.tier)) up -= 0.12;
+  return [Math.round(STAY_LEVELS[stay.tier] * pf * (1 + up)), `typical ${STAY_NAMES[stay.tier].toLowerCase()} price`];
+}
+function estimate(req, plans) {
+  const n = req.travelers, days = req.days, nights = Math.max(days - 1, 0), rooms = Math.ceil(n / 2);
+  const pf = PF(req.dest), [rate, src] = nightly(req.stay, pf);
+  const dorm = (req.stay.tier === "dorm" && !(+req.stay.min || +req.stay.max)) || req.stay.kind === "dorm";
+  let stay = rate * (dorm ? n : rooms) * nights, disc = "";
+  if (days >= 30 && stay) { stay = Math.round(stay * 0.75); disc = " Monthly stays are usually discounted, so 25% was taken off."; }
+  const food = Math.round(595 * pf) * n * days, drinks = Math.round(170 * pf) * n * days, misc = Math.round(340 * pf) * n * days;
+  const legs = plans.reduce((a, d) => a + d.stops.reduce((b, s) => b + (s.leg ? s.leg.cost : 0), 0), 0);
+  const active = plans.filter((d) => d.stops.length).length;
+  const transport = legs + Math.round(127 * pf * n * active);
+  const activities = plans.reduce((a, d) => a + d.stops.reduce((b, s) => b + s.place.cost, 0), 0) * n;
+  const lines = [
+    { key: "stay", label: "Stay", total: stay, note: nights ? `${nights} night(s), ${rate.toLocaleString("en-IN")} per ${dorm ? "bed" : "room"} per night from ${src}.${disc}` : "Day trip, no stay." },
+    { key: "food", label: "Food", total: food, note: `About ${money(Math.round(595 * pf))} per person per day for local meals.` },
+    { key: "drinks", label: "Water, tea and drinks", total: drinks, note: `About ${money(Math.round(170 * pf))} per person per day.` },
+    { key: "transport", label: "Local transport", total: transport, note: "Rides between stops plus getting to and from your stay. Intercity travel is not included." },
+    { key: "activities", label: "Entry fees", total: activities, note: "Tickets for the places in your plan." },
+    { key: "misc", label: "Extras", total: misc, note: "SIM or data, tips, laundry, small shopping." },
+  ];
+  const total = lines.reduce((a, l) => a + l.total, 0);
+  return { lines, total, low: Math.round(total * 0.8), high: Math.round(total * 1.25), perDay: Math.round(total / days), perPerson: Math.round(total / n), budget: req.budget, over: Math.max(0, total - req.budget) };
+}
+
+function planTrip(req) {
+  const total = req.days, notes = [];
+  const rest = new Set(); for (let i = 0; i < total; i++) if (total >= 8 && (i + 1) % 7 === 0) rest.add(i);
+  const activeIdx = [...Array(total).keys()].filter((i) => !rest.has(i));
+  const nA = activeIdx.length;
+  const cfg = PACE[req.pace], tm = makeTravel(req.mode, req.travelers);
+  const allDates = [...Array(total).keys()].map((i) => { if (!req.start) return null; const [y, m, d] = req.start.split("-").map(Number); const dt = new Date(y, m - 1, d + i); return { dt, wd: (dt.getDay() + 6) % 7 }; });
+  const dates = activeIdx.map((i) => allDates[i]);
+  const wdOf = (i) => (dates[i] ? dates[i].wd : null);
+  if (!req.start) notes.push("Add a start date to check which places are closed on which day.");
+  if (rest.size) notes.push("Every 7th day is a rest day, so a long trip stays enjoyable.");
+  notes.push("Opening hours and fees are sample data. Check them before you go.");
+  const score = (p) => p.priority * 2 + (req.interests.includes(p.category) ? 4 : 0);
+  const ranked = [...CITIES[req.dest]].sort((a, b) => score(b) - score(a));
+  const cap = nA * cfg.maxStops, chosen = ranked.slice(0, cap), reserve = ranked.slice(cap);
+  let days = cluster(chosen, nA, cfg.maxStops).map((g, i) => bestOrder(g, wdOf(i), cfg, tm));
+  const dropped = [], sim = (i) => simulate(days[i], wdOf(i), cfg, tm), without = (a, p) => a.filter((x) => x.id !== p.id);
+  for (let it = 0; it < MAX_ITER; it++) {
+    const target = days.findIndex((d, i) => d.length && sim(i).viol.length);
+    if (target < 0) break;
+    const v = sim(target).viol[0], victim = days[target].find((p) => p.id === v.id), opts = [];
+    for (let j = 0; j < nA; j++) {
+      if (j === target || days[j].length >= cfg.maxStops) continue;
+      const trial = bestOrder([...days[j], victim], wdOf(j), cfg, tm), r = simulate(trial, wdOf(j), cfg, tm);
+      if (!r.viol.length) opts.push([r.m.transit, j, trial]);
+    }
+    if (opts.length) { const [, j, trial] = opts.reduce((a, b) => (b[0] < a[0] ? b : a)); days[target] = bestOrder(without(days[target], victim), wdOf(target), cfg, tm); days[j] = trial; continue; }
+    const swaps = [];
+    for (let j = 0; j < nA; j++) {
+      if (j === target || days[j].length < cfg.maxStops) continue;
+      const weakest = days[j].reduce((a, b) => (b.priority < a.priority ? b : a));
+      if (weakest.priority >= victim.priority) continue;
+      const trial = bestOrder([...without(days[j], weakest), victim], wdOf(j), cfg, tm), r = simulate(trial, wdOf(j), cfg, tm);
+      if (!r.viol.length) swaps.push([weakest.priority, r.m.transit, j, trial, weakest]);
+    }
+    if (swaps.length) {
+      const [, , j, trial, weakest] = swaps.reduce((a, b) => (b[0] < a[0] || (b[0] === a[0] && b[1] < a[1]) ? b : a));
+      days[target] = bestOrder(without(days[target], victim), wdOf(target), cfg, tm); days[j] = trial;
+      dropped.push({ place: weakest, reason: `Swapped out to make room for ${victim.name}, a higher-priority stop that could not stay on its original day.` }); continue;
+    }
+    let out = victim;
+    if (v.kind !== "closed_day" && v.kind !== "closes_before") {
+      const maxLeg = (p) => Math.max(0, ...days[target].filter((q) => q !== p).map((q) => tm.leg(q, p).minutes));
+      out = days[target].reduce((a, b) => (b.priority < a.priority || (b.priority === a.priority && maxLeg(b) > maxLeg(a)) ? b : a));
+    }
+    days[target] = bestOrder(without(days[target], out), wdOf(target), cfg, tm);
+    dropped.push({ place: out, reason: `${v.msg} No other day had room for it.` });
+  }
+  for (const p of [...reserve]) {
+    const fits = [];
+    for (let j = 0; j < nA; j++) {
+      if (days[j].length >= cfg.maxStops) continue;
+      const trial = bestOrder([...days[j], p], wdOf(j), cfg, tm), r = simulate(trial, wdOf(j), cfg, tm);
+      if (!r.viol.length) fits.push([r.m.transit, j, trial]);
+    }
+    if (fits.length) { const [, j, trial] = fits.reduce((a, b) => (b[0] < a[0] ? b : a)); days[j] = trial; reserve.splice(reserve.indexOf(p), 1); }
+  }
+  const merged = []; let k = 0;
+  for (let i = 0; i < total; i++) {
+    if (rest.has(i)) { merged.push({ day: i + 1, date: allDates[i], kind: "rest", hint: "Rest day: sleep in, slow breakfast, laundry, a short walk nearby.", stops: [], lunch: null, m: null, warnings: [] }); continue; }
+    const order = days[k++];
+    if (!order.length) { merged.push({ day: i + 1, date: allDates[i], kind: "free", hint: "Nothing new in this sample is left to see. Slow day: a long breakfast, a market walk, a cafe, laundry or a day trip.", stops: [], lunch: null, m: null, warnings: [] }); continue; }
+    const r = simulate(order, allDates[i] ? allDates[i].wd : null, cfg, tm);
+    merged.push({ day: i + 1, date: allDates[i], kind: "active", hint: "", stops: r.stops, lunch: r.lunch, m: r.m, warnings: r.viol.map((x) => x.msg).concat(r.stops.filter((s) => s.wait > 45).map((s) => `Wait of ${s.wait} min at ${s.place.name} until it opens.`)) });
+  }
+  const budget = estimate(req, merged);
+  if (budget.over) notes.push(`Estimated cost is ${money(budget.over)} over your budget. Pick a cheaper stay, fewer paid places or a shorter trip.`);
+  const used = new Set(), rain = [];
+  merged.forEach((d) => d.stops.forEach((s) => {
+    const p = s.place; if (p.indoor) return;
+    const wd = d.date ? d.date.wd : null;
+    const opts = reserve.filter((r) => r.indoor && !used.has(r.id) && (wd === null || !r.closed_days.includes(wd)) && haversine(p, r) <= 8);
+    if (!opts.length) return;
+    const alt = opts.reduce((a, b) => (haversine(p, b) < haversine(p, a) ? b : a)); used.add(alt.id);
+    rain.push({ outdoor: p.name, day: d.day, alt, km: Math.round(haversine(p, alt) * 1.35 * 10) / 10 });
+  }));
+  return { req, days: merged, dropped, budget, rain, notes };
+}
+
+/* ---------- settings, formatting, storage ---------- */
+const ACCENTS = { marigold: ["#f0a202", "#17263b", "#14304f", "#0b5f68"], ocean: ["#ff7a59", "#2a0d06", "#0a2f57", "#1479b8"], teal: ["#0e8a8c", "#ffffff", "#0b3b46", "#0e8a8c"], emerald: ["#2fbf71", "#06240f", "#0f3d2e", "#1f7a5c"], green: ["#2f9e5b", "#ffffff", "#17402a", "#2f9e5b"], violet: ["#7a5af8", "#ffffff", "#2a1b5c", "#6d3fd1"], rose: ["#d6457a", "#ffffff", "#4a1230", "#c2185b"], sunset: ["#ff8a3d", "#2b1200", "#3a1a2e", "#c2410c"] };
+const mixHex = (h, k) => { const n = parseInt(h.slice(1), 16), c = (v) => Math.round(v * k).toString(16).padStart(2, "0"); return "#" + c((n >> 16) & 255) + c((n >> 8) & 255) + c(n & 255); };
+const lum = (h) => { const n = parseInt(h.slice(1), 16); return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
+const paletteOf = () => (S.accent === "custom" && /^#[0-9a-f]{6}$/i.test(S.custom || "") ? [S.custom, lum(S.custom) > 0.6 ? "#17263b" : "#ffffff", mixHex(S.custom, 0.35), mixHex(S.custom, 0.7)] : ACCENTS[S.accent] || ACCENTS.marigold);
+const RATES = { INR: 1, USD: 85, EUR: 92, GBP: 108 };
+const mem = {};
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return k in mem ? mem[k] : d; } },
+  set(k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage blocked, kept for this visit */ } },
+};
+let S = { theme: "light", accent: "marigold", size: "m", motion: true, currency: "INR", units: "km", temp: "C", ...store.get("pace:set2", {}) };
+function applyS() {
+  const r = document.documentElement;
+  if (S.theme === "auto") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", S.theme);
+  r.dataset.motion = S.motion ? "on" : "off";
+  { const P = paletteOf(); r.style.setProperty("--accent", P[0]); r.style.setProperty("--on-accent", P[1]); r.style.setProperty("--g1", P[2]); r.style.setProperty("--g2", P[3]); }
+  r.style.fontSize = { s: "15px", m: "16px", l: "18px" }[S.size];
+  store.set("pace:set2", S);
+}
+const money = (inr) => new Intl.NumberFormat(S.currency === "INR" ? "en-IN" : "en", { style: "currency", currency: S.currency, maximumFractionDigits: 0 }).format((inr || 0) / RATES[S.currency]);
+const dist = (km) => (S.units === "mi" ? (km * 0.621371).toFixed(1) + " mi" : km + " km");
+const distM = (m) => (S.units === "mi" ? (m * 3.28084 < 1000 ? Math.round(m * 3.28084) + " ft" : (m / 1609.34).toFixed(1) + " mi") : m < 1000 ? m + " m" : (m / 1000).toFixed(1) + " km");
+const temp = (c) => (S.temp === "F" ? Math.round(c * 1.8 + 32) + "°F" : c + "°C");
+function toast(msg) { const el = $("#toast"); el.textContent = msg; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (el.hidden = true), 2400); }
+
+/* ---------- demo accounts (this browser only) ---------- */
+async function sha(s) { if (!(window.crypto && crypto.subtle)) { let h = 5381; for (const c of s) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0; return "f" + h.toString(16); } const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join(""); }
+const users = () => store.get("pace:users", {});
+async function signup(name, email, pw) {
+  email = email.trim().toLowerCase(); const u = users();
+  if (!name.trim()) throw new Error("Enter your name.");
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error("Enter a valid email address.");
+  if (pw.length < 8) throw new Error("Use a password with at least 8 characters.");
+  if (u[email]) throw new Error("An account with this email already exists. Log in instead.");
+  u[email] = { name: name.trim(), hash: await sha(email + pw), trips: [] }; store.set("pace:users", u); return email;
+}
+async function login(email, pw) {
+  email = email.trim().toLowerCase(); const u = users()[email];
+  if (!u || u.hash !== (await sha(email + pw))) throw new Error("Email or password is incorrect.");
+  return email;
+}
+
+/* ---------- state ---------- */
+const NAV = [["plan", "Plan"], ["near", "Near me"], ["women", "Women"], ["stays", "Stays"], ["transport", "Transport"], ["trips", "My trips"]];
+const today = (() => { const n = new Date(); return new Date(n.getTime() - n.getTimezoneOffset() * 60000).toISOString().slice(0, 10); })();
+const st = {
+  view: "plan", user: store.get("pace:session", null), menu: false, tab: "plan", day: 0, trip: null, kind: "explore", wkind: "toilets", active: null, pos: null,
+  form: { dest: "Goa", value: 3, unit: "days", travelers: 2, budget: 30000, start: today, pace: "balanced", mode: "cab", interests: ["heritage", "food"], stay: { tier: "mid", min: "", max: "", ac: "any", kind: "any", amenities: [] } },
+};
+const days = () => Math.min(90, st.form.value * { days: 1, weeks: 7, months: 30 }[st.form.unit]);
+
+/* ---------- schematic map (SVG, offline) ---------- */
+const maps = {};
+function mapSVG(id, { points = [], route, you, activeId, h = 300 }) {
+  const all = [...points, ...(you ? [you] : [])];
+  if (!all.length) return "";
+  const W = 640, H = h, pad = 34;
+  const lat0 = (all.reduce((a, p) => a + p.lat, 0) / all.length) * (Math.PI / 180), cs = Math.cos(lat0);
+  const xs = all.map((p) => p.lng * cs), ys = all.map((p) => -p.lat);
+  let minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  if (maxX - minX < 0.01) { minX -= 0.005; maxX += 0.005; } if (maxY - minY < 0.01) { minY -= 0.005; maxY += 0.005; }
+  const sc = Math.min((W - 2 * pad) / (maxX - minX), (H - 2 * pad) / (maxY - minY)), ox = (W - (maxX - minX) * sc) / 2, oy = (H - (maxY - minY) * sc) / 2;
+  const P = (p) => [ox + (p.lng * cs - minX) * sc, oy + (-p.lat - minY) * sc];
+  maps[id] = { inv: (x, y) => ({ lng: ((x - ox) / sc + minX) / cs, lat: -((y - oy) / sc + minY) }), W, H };
+  let s = `<svg class="smap" id="${id}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Schematic map. Click to set your location.">`;
+  for (let i = 1; i < 6; i++) s += `<line x1="${(W / 6) * i}" y1="0" x2="${(W / 6) * i}" y2="${H}" stroke="var(--line)" stroke-width="1"/>`;
+  for (let i = 1; i < 4; i++) s += `<line x1="0" y1="${(H / 4) * i}" x2="${W}" y2="${(H / 4) * i}" stroke="var(--line)" stroke-width="1"/>`;
+  if (route && route.length > 1) s += `<polyline points="${route.map((p) => P(p).join(",")).join(" ")}" fill="none" stroke="var(--teal)" stroke-width="2.5" stroke-dasharray="6 5"/>`;
+  points.forEach((p) => { const [x, y] = P(p); s += `<g class="pt ${String(activeId) === String(p.id) ? "on" : ""}" data-act="pick" data-id="${esc(p.id)}"><circle cx="${x}" cy="${y}" r="12"/><text x="${x}" y="${y + 4}" text-anchor="middle">${esc(p.label)}</text><title>${esc(p.title || "")}</title></g>`; });
+  if (you) { const [x, y] = P(you); s += `<g class="you"><circle class="halo" cx="${x}" cy="${y}" r="14"/><circle class="dot" cx="${x}" cy="${y}" r="7"/><title>You are here</title></g>`; }
+  return s + `</svg><p class="mapnote">Schematic map for the prototype. ${you !== undefined ? "Click the map to move yourself. " : ""}The full app shows real map tiles and uses your GPS.</p>`;
+}
+
+/* ---------- views ---------- */
+function navHTML() {
+  return `<button class="brand" data-act="view" data-v="plan" aria-label="Pace home">Pace</button>
+  <button class="burger" data-act="menu" aria-expanded="${st.menu}" aria-label="Menu"><span></span><span></span><span></span></button>
+  <nav class="${st.menu ? "open" : ""}" aria-label="Main">${NAV.map(([k, l]) => `<button class="${st.view === k ? "on" : ""}" data-act="view" data-v="${k}" ${st.view === k ? 'aria-current="page"' : ""}>${l}</button>`).join("")}</nav>
+  <div class="nav-right"><button class="ghost" data-act="settings">Customise</button>${st.user ? `<span class="who">${esc(users()[st.user].name.split(" ")[0])}</span><button class="ghost" data-act="logout">Log out</button>` : `<button class="ghost" data-act="auth" data-m="login">Log in</button><button class="solid" data-act="auth" data-m="signup">Sign up</button>`}</div>`;
+}
+const seg = (name, val, opts) => `<div class="seg-control">${opts.map(([v, l]) => `<label class="${val === v ? "on" : ""}"><input type="radio" name="${name}" value="${v}" ${val === v ? "checked" : ""} data-f="${name}">${l}</label>`).join("")}</div>`;
+const chips = (list, sel, act) => `<div class="chips">${list.map(([k, l]) => `<button type="button" class="${sel.includes(k) ? "on" : ""}" aria-pressed="${sel.includes(k)}" data-act="${act}" data-k="${k}">${l}</button>`).join("")}</div>`;
+function stayFields(s) {
+  return `<div class="row"><label>Room price from (Rs / night)<input type="number" min="0" step="250" value="${s.min}" placeholder="1000" data-f="stay.min" data-live="1"></label>
+    <label>Up to (Rs / night)<input type="number" min="0" step="250" value="${s.max}" placeholder="5000" data-f="stay.max" data-live="1"></label></div>
+  <div class="row"><label>Cooling<select data-f="stay.ac" data-live="1"><option value="any" ${s.ac === "any" ? "selected" : ""}>AC or non-AC</option><option value="ac" ${s.ac === "ac" ? "selected" : ""}>AC only</option><option value="non_ac" ${s.ac === "non_ac" ? "selected" : ""}>Non-AC only</option></select></label>
+  <label>Type<select data-f="stay.kind" data-live="1">${[["any", "Any"], ["dorm", "Dorm bed"], ["room", "Private room"], ["hotel", "Hotel"], ["homestay", "Homestay"]].map(([v, l]) => `<option value="${v}" ${s.kind === v ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
+  <label>If no price range, use level<select data-f="stay.tier" data-live="1">${Object.entries(STAY_NAMES).map(([v, l]) => `<option value="${v}" ${s.tier === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+  ${chips([["breakfast", "Breakfast"], ["kitchen", "Kitchen"], ["private_bathroom", "Private bathroom"], ["pool", "Pool"], ["wifi", "Wi-Fi"], ["women_only", "Women-only dorm"]], s.amenities, "amen")}`;
+}
+function formHTML() {
+  const f = st.form;
+  return `<form class="form" id="planform">
+  <label>Where to?<select data-f="dest">${destOpts(f.dest)}</select></label>
+  ${worldBox()}
+  <div class="row"><label>How long<input type="number" min="1" max="90" value="${f.value}" data-f="value" required></label>
+    <label>Unit<select data-f="unit">${["days", "weeks", "months"].map((u) => `<option ${f.unit === u ? "selected" : ""}>${u}</option>`).join("")}</select></label></div>
+  <div class="row"><label>Travellers<input type="number" min="1" max="30" value="${f.travelers}" data-f="travelers" required></label>
+    <label>Start date<input type="date" value="${f.start}" data-f="start"></label></div>
+  <label>Total budget (Rs, whole group)<input type="number" min="1000" step="500" value="${f.budget}" data-f="budget" required></label>
+  <fieldset><legend>Pace</legend>${seg("pace", f.pace, [["relaxed", "Relaxed"], ["balanced", "Balanced"], ["packed", "Packed"]])}<p class="hint">${PACE[f.pace].hint}</p></fieldset>
+  <fieldset><legend>Getting around</legend>${seg("mode", f.mode, [["cab", "Cab"], ["transit", "Public transport"], ["walk", "Walking"]])}</fieldset>
+  <fieldset><legend>What do you want more of?</legend>${chips(Object.entries(CATS), f.interests, "int")}</fieldset>
+  <details class="stay-box"><summary>Where you will stay</summary><div class="form-in">${stayFields(f.stay)}</div></details>
+  <button class="primary" type="submit">Plan my trip</button></form>`;
+}
+function dayRuler(d, limit) {
+  const FROM = 480, TO = 1260, pct = (m) => ((Math.min(Math.max(m, FROM), TO) - FROM) / (TO - FROM)) * 100;
+  let s = ""; for (let h = 8; h <= 21; h += 2) s += `<span class="tick" style="left:${pct(h * 60)}%"><i>${hhmm(h * 60)}</i></span>`;
+  s += `<span class="limit" style="left:${pct(limit)}%" title="Your day should end by ${hhmm(limit)}"></span>`;
+  if (d.lunch) s += `<span class="seg lunch" style="left:${pct(d.lunch.start)}%;width:${pct(d.lunch.end) - pct(d.lunch.start)}%">lunch</span>`;
+  d.stops.forEach((x, i) => {
+    if (x.leg) {
+      s += `<span class="seg travel" style="left:${pct(x.arrive - x.leg.minutes)}%;width:${pct(x.arrive) - pct(x.arrive - x.leg.minutes)}%" title="${x.leg.minutes} min travel"></span>`;
+      const pv = d.stops[i - 1]; if (pv.buffer) s += `<span class="seg buffer" style="left:${pct(pv.depart)}%;width:${pct(pv.depart + pv.buffer) - pct(pv.depart)}%" title="${pv.buffer} min rest"></span>`;
+    }
+    if (x.wait > 0) s += `<span class="seg wait" style="left:${pct(x.arrive)}%;width:${pct(x.start) - pct(x.arrive)}%" title="${x.wait} min wait"></span>`;
+    s += `<button type="button" class="seg visit ${st.active === x.place.id ? "is-active" : ""} ${d.warnings.some((w) => w.includes(x.place.name)) ? "is-flagged" : ""}" data-act="pick" data-id="${esc(x.place.id)}" style="left:${pct(x.start)}%;width:${pct(x.depart) - pct(x.start)}%;--i:${i}" aria-label="${esc(x.place.name)}, ${hhmm(x.start)} to ${hhmm(x.depart)}"><span>${i + 1}</span></button>`;
+  });
+  return `<div class="ruler-track">${s}</div><ul class="legend" aria-hidden="true"><li><i class="k visit"></i>visit</li><li><i class="k travel"></i>travel</li><li><i class="k buffer"></i>rest buffer</li><li><i class="k wait"></i>waiting</li><li><i class="k limit"></i>your day limit</li></ul>`;
+}
+function dayHTML(t, d) {
+  const label = d.date ? d.date.dt.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short" }) : `Day ${d.day}`;
+  if (d.kind !== "active") return `<section class="day"><h3>${label}</h3><p class="rest-card"><b>${d.kind === "rest" ? "Rest day" : "Free day"}</b>${esc(d.hint)}</p></section>`;
+  const checks = store.get("pace:checks", {}), m = d.m;
+  const rows = d.stops.map((s, i) => {
+    const nx = d.stops[i + 1], k = `${t.req.dest}|${t.req.start}|${d.day}|${s.place.id}`;
+    return `<li class="s ${st.active === s.place.id ? "is-active" : ""}" style="--i:${i}" data-act="pick" data-id="${esc(s.place.id)}">${s.leg ? `<p class="leg">${s.leg.minutes} min · ${dist(s.leg.km)} · about ${money(s.leg.cost)}</p>` : ""}
+    <label class="stop"><input type="checkbox" data-ck="${esc(k)}" ${checks[k] ? "checked" : ""}><span class="time">${hhmm(s.start)}</span><span class="what"><strong>${i + 1}. ${esc(s.place.name)}</strong>
+    <em>${s.place.duration} min · ${s.place.cost ? "About " + money(s.place.cost) + " a person" : "Free"} · ${s.place.indoor ? "indoors" : "outdoors"}</em>${s.place.note ? `<small>${esc(s.place.note)}</small>` : ""}${s.place.hours_known === false ? `<small class="flag">Hours unverified, check before you go.</small>` : ""}</span></label>
+    ${d.lunch && nx && d.lunch.start >= s.depart && d.lunch.start < nx.arrive ? `<p class="leg lunch-row">Lunch break around ${hhmm(d.lunch.start)}</p>` : ""}</li>`;
+  }).join("");
+  const pts = d.stops.map((s, i) => ({ id: s.place.id, lat: s.place.lat, lng: s.place.lng, label: i + 1, title: s.place.name }));
+  return `<section class="day"><header class="day-head"><h3>${label}</h3><p class="metrics"><b>${m.feas}</b>/100 doable · ${hhmm(m.start)} to ${hhmm(m.end)} · ${Math.round(m.ratio * 100)}% travelling · ${m.buffer} min rest</p></header>
+  ${dayRuler(d, PACE[t.req.pace].end)}${d.warnings.length ? `<ul class="warnings">${d.warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}
+  <div class="day-body"><ol class="stops">${rows}</ol><div>${mapSVG("daymap", { points: pts, route: pts, activeId: st.active, h: 260 })}</div></div></section>`;
+}
+function costsHTML(t) {
+  const b = t.budget, cols = ["var(--ink)", "var(--accent)", "var(--teal)", "var(--ink-3)", "#7a5af8", "#d6457a"], mx = Math.max(b.total, b.budget), over = b.over > 0;
+  return `<section class="costs"><div class="total-line"><span class="big ${over ? "over" : ""}" id="bigtotal" data-v="${b.total}">${money(b.total)}</span><span>estimated for ${t.req.travelers} ${t.req.travelers === 1 ? "traveller" : "travellers"} and ${t.days.length} days</span></div>
+  <p class="muted">Likely range ${money(b.low)} to ${money(b.high)} · about ${money(b.perPerson)} each · ${money(b.perDay)} a day</p>
+  <div class="bar" role="img" aria-label="Estimated ${money(b.total)} against a budget of ${money(b.budget)}">${b.lines.map((l, i) => `<span style="width:${(l.total / mx) * 100}%;background:${cols[i]}" title="${l.label} ${money(l.total)}"></span>`).join("")}<i class="cap" style="left:${(b.budget / mx) * 100}%"></i></div>
+  <p class="budget-line ${over ? "over" : ""}">${over ? `${money(b.over)} over your ${money(b.budget)} budget` : `${money(b.budget - b.total)} left of your ${money(b.budget)} budget`}</p>
+  <table class="lines"><tbody>${b.lines.map((l, i) => `<tr><td><i style="background:${cols[i]}"></i>${l.label}<small>${esc(l.note)}</small></td><td>${money(l.total)}<small>${money(Math.round(l.total / t.req.travelers))} each</small></td></tr>`).join("")}</tbody></table>
+  <ul class="plain"><li>Prices are typical costs for ${esc(countryOf(t.req.dest))} (country price level ${PF(t.req.dest).toFixed(1)} against India = 1), shown in your chosen currency at fixed rates. Real prices vary by season and how you travel.</li><li>The low and high figures show a likely range.</li></ul></section>`;
+}
+function guideHTML(t) {
+  const d = DATA[t.req.dest], S2 = d.sections, [hi, lo, rain] = d.weather;
+  const order = [["About", "About"], ["Eat", "Local food"], ["Drink", "Drinks"], ["Buy", "Markets and shopping"], ["Respect", "Culture and manners"], ["Get around", "Getting around"], ["Stay safe", "Stay safe"]];
+  return `<section class="guide"><div class="weather"><p><b>Typical December weather: ${temp(hi)} by day, ${temp(lo)} at night</b>, about ${rain}% chance of rain.</p><p class="hint">The full app shows the live 7-day forecast.</p></div>
+  <p class="facts">${DATA[t.req.dest].facts ? esc(DATA[t.req.dest].facts) : "<b>India</b> · Currency Indian rupee (₹) · Languages Hindi, English and local languages · Dial +91"}</p>
+  ${order.filter(([k]) => S2[k]).map(([k, l], i) => `<details ${i < 3 ? "open" : ""}><summary>${l}</summary><p class="prose">${esc(S2[k])}</p></details>`).join("")}
+  <p class="hint">Prototype notes written from general knowledge. The full app pulls the local travel guide (Wikivoyage) for any place.</p></section>`;
+}
+function packList(t, women) {
+  const cats = new Set(t.days.flatMap((d) => d.stops.map((s) => s.place.category))), [hi, lo, rain] = DATA[t.req.dest].weather;
+  const bag = ["Water bottle (refill, do not buy every time)", "Phone with offline map downloaded", "Power bank and short cable", "Small cash in local currency, spread across two pockets", "Photo of passport or ID on your phone (keep the original at the stay)", "Hand sanitiser and tissues", "Basic first aid: plasters, pain relief, ORS"];
+  if (hi >= 30) bag.push("Sunscreen, cap or scarf, sunglasses", "ORS or electrolyte sachets");
+  if (lo <= 10) bag.push("Warm layer and a light windproof jacket");
+  if (rain >= 40) bag.push("Compact umbrella or rain poncho", "Zip bag to keep the phone dry");
+  if (cats.has("beach")) bag.push("Swimwear, quick-dry towel, flip-flops", "Dry bag for phone and cards");
+  if (cats.has("spiritual") || cats.has("heritage")) bag.push("Scarf or shawl and a top that covers shoulders and knees for temples and churches", "Socks (shoes come off at many sites)");
+  const out = { "In your day bag": bag, "Leave at the stay (use the room safe or lock)": ["Passport and spare ID copies", "Most of your cash and spare cards", "Laptop or tablet", "Extra clothes and chargers"], "Tickets and papers": ["Digital copies of tickets, saved offline", "Printed hotel address", "Travel insurance details and emergency contacts"] };
+  if (women) out["For women travellers"] = WOMEN_CARRY;
+  return out;
+}
+const WOMEN_CARRY = ["Sanitary pads or tampons for the whole day, plus a spare", "Wet wipes and a small pouch for used products", "Small padlock for hostel lockers and doors", "Personal alarm or whistle (check local rules before carrying spray)", "Share your live location with someone you trust", "Keep the stay's address and a local helpline number saved offline"];
+function packHTML(t) {
+  const women = !!st.women, lists = packList(t, women), ticks = store.get("pace:pack", {});
+  const paid = t.days.flatMap((d) => d.stops.map((s) => ({ ...s.place, day: d.day }))).filter((p) => p.cost > 0);
+  return `<section class="pack"><label class="switch-row"><input type="checkbox" data-act="women-toggle" ${women ? "checked" : ""}> Include the list for women travellers</label>
+  <p class="muted">Built from typical weather and the kinds of places in your plan. Day bag items go with you, the rest stay at the hotel.</p>
+  ${Object.entries(lists).map(([title, items]) => `<div class="pack-group"><h4>${title}</h4><ul>${items.map((it) => `<li><label><input type="checkbox" data-pk="${esc(title + it)}" ${ticks[title + it] ? "checked" : ""}> ${esc(it)}</label></li>`).join("")}</ul></div>`).join("")}
+  <div class="pack-group"><h4>Tickets to sort out</h4>${paid.length ? `<table class="lines"><tbody>${paid.map((p) => `<tr><td>Day ${p.day}: ${esc(p.name)}<small>${p.priority >= 4 ? "Popular, buy or reserve online if you can." : "Usually bought at the gate."}</small></td><td>About ${money(p.cost)}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">No paid entries in this plan.</p>`}<p class="hint">Carry digital copies offline plus a small amount of cash for gate tickets.</p></div></section>`;
+}
+function planResults() {
+  const t = st.trip, r = t.req;
+  const tabs = [["plan", "Itinerary"], ["costs", "Costs"], ["guide", "Local guide"], ["pack", "Pack and tickets"]];
+  let body = "";
+  if (st.tab === "plan") {
+    const d = t.days[Math.min(st.day, t.days.length - 1)];
+    body = `<div class="day-tabs" role="tablist" aria-label="Days">${t.days.map((x, n) => `<button role="tab" aria-selected="${n === st.day}" class="${n === st.day ? "on" : ""}" data-act="day" data-i="${n}">${x.day}<span class="dot ${x.kind !== "active" ? "rest" : x.m.feas >= 85 ? "ok" : x.m.feas >= 60 ? "mid" : "bad"}"></span></button>`).join("")}</div>
+    <div class="day-nav"><button class="link" data-act="day" data-i="${st.day - 1}" ${st.day === 0 ? "disabled" : ""}>Previous day</button><button class="link" data-act="day" data-i="${st.day + 1}" ${st.day >= t.days.length - 1 ? "disabled" : ""}>Next day</button></div>
+    <div class="fade" id="daybox">${dayHTML(t, d)}</div>
+    ${t.dropped.length ? `<section class="panel"><h3>Left out, and why</h3><ul class="plain">${t.dropped.map((x) => `<li><b>${esc(x.place.name)}.</b> ${esc(x.reason)}</li>`).join("")}</ul></section>` : ""}
+    ${t.rain.length ? `<section class="panel"><h3>If it rains</h3><ul class="plain swaps">${t.rain.map((x) => `<li><span>Day ${x.day}: skip ${esc(x.outdoor)}</span><span>go to <b>${esc(x.alt.name)}</b> (${dist(x.km)} away, ${x.alt.duration} min)</span></li>`).join("")}</ul></section>` : ""}`;
+  } else body = { costs: costsHTML, guide: guideHTML, pack: packHTML }[st.tab](t);
+  return `<div class="results"><div class="trip-head"><div><h2>${esc(r.dest)}, ${st.form.value} ${st.form.value === 1 ? st.form.unit.slice(0, -1) : st.form.unit}</h2><p class="muted">${esc(countryOf(r.dest))} · ${DATA[r.dest].ai ? "written by Claude from general knowledge" : "sample data"}</p>${DATA[r.dest].ai ? `<p class="aibox">Places, opening hours and prices for ${esc(r.dest)} are Claude's best general knowledge, not live data. Check hours and locations on a real map before you go. The zip app uses live OpenStreetMap data.</p>` : ""}</div>
+  <div class="actions"><button data-act="save">Save trip</button><button data-act="copy">Copy checklist</button></div></div>
+  <ul class="notes">${t.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>
+  <div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${st.tab === k}" class="${st.tab === k ? "on" : ""}" data-act="tab" data-k="${k}">${l}</button>`).join("")}</div><div class="fade" id="tabbody">${body}</div></div>`;
+}
+function planView() {
+  return `<div class="plan-layout"><aside class="side">${formHTML()}</aside><section class="main">${st.trip ? planResults() : `<div class="hero"><h1>A trip plan that fits inside a real day.</h1><p>Pick a place, how long you have and who is coming. Pace checks travel time, rest, lunch and opening hours, then shows what it costs.</p><div class="ruler-art" aria-hidden="true"><span style="left:6%;width:22%"></span><span style="left:34%;width:18%"></span><span style="left:58%;width:26%"></span><i style="left:29%;width:5%"></i><i style="left:53%;width:5%"></i></div></div>`}</section></div>`;
+}
+
+/* near me and women */
+function ensurePos() { if (!st.pos || st.pos.city !== st.form.dest) { const [lat, lng] = DATA[st.form.dest].center; st.pos = { lat, lng, city: st.form.dest, label: "City centre" }; } }
+function facilities(kind) {
+  const c = DATA[st.form.dest];
+  const base = kind === "explore" ? c.places.map((p) => ({ id: p.id, name: p.name, lat: p.lat, lng: p.lng, type: p.category, tags: { opening_hours: p.hours_known === false ? "" : "" } })) : c.facilities[kind] || [];
+  return base.map((x) => ({ ...x, distance_m: Math.round(haversine({ lat: st.pos.lat, lng: st.pos.lng }, x) * 1000) })).sort((a, b) => a.distance_m - b.distance_m).slice(0, 12);
+}
+const FEMALE = (t) => (t.female === "yes" ? "Women's" : t.unisex === "yes" ? "Unisex" : t.male === "yes" ? "Check signage" : "Gender not tagged");
+function nearbyBlock(kind, women) {
+  ensurePos(); const items = facilities(kind), c = DATA[st.form.dest];
+  const pts = items.map((x, i) => ({ id: x.id, lat: x.lat, lng: x.lng, label: i + 1, title: x.name }));
+  return `<div class="locbar"><div class="loc-actions"><span class="muted">Your spot: <b>${esc(st.pos.label)}</b>. Pick a landmark or click the map.</span>
+    <select data-act="spot" aria-label="Jump to a landmark"><option value="">Move me to...</option>${c.places.slice(0, 10).map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select></div></div>
+  <div class="nearby-grid" style="margin-top:.8rem"><ul class="items">${items.map((x) => `<li class="item ${st.active === x.id ? "is-active" : ""}" data-act="pick" data-id="${esc(x.id)}"><div class="item-top"><b>${esc(x.name)}</b><span>${distM(x.distance_m)}</span></div>
+    <p class="muted">${esc(x.type)}${women && kind === "toilets" ? " · " + FEMALE(x.tags) : ""}${x.tags && x.tags.hours ? " · " + x.tags.hours : ""}</p><p class="links"><a href="https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}" target="_blank" rel="noreferrer">Directions</a></p></li>`).join("")}</ul>
+    <div>${mapSVG("nearmap", { points: pts, you: st.pos, activeId: st.active, h: 360 })}</div></div>`;
+}
+function nearView() {
+  const K = [["explore", "Go and see"], ["eat", "Eat"], ["rest", "Rest"], ["market", "Markets"], ["atm", "ATM"], ["transport", "Transport"]];
+  return `<div class="view"><h2>Near me</h2><p class="muted">See what is close right now. In the full app, live GPS moves you on the map. Here you pick your spot.</p>
+  <div class="loc-actions"><label class="inline">City<select data-f="dest" data-nav="1">${destOpts(st.form.dest)}</select></label></div>
+  <div class="kinds" role="tablist">${K.map(([k, l]) => `<button role="tab" aria-selected="${st.kind === k}" class="${st.kind === k ? "on" : ""}" data-act="kind" data-k="${k}">${l}</button>`).join("")}</div>
+  <div id="nearbox">${nearbyBlock(st.kind, false)}</div><p class="hint">Eateries, washrooms and shops here are sample points placed near landmarks. The full app lists real places from OpenStreetMap.</p></div>`;
+}
+function womenView() {
+  const K = [["toilets", "Washrooms"], ["pharmacy", "Pharmacies and clinics"], ["market", "Supermarkets and shops"], ["help", "Police and hospitals"]], sec = DATA[st.form.dest].sections["Stay safe"];
+  const em = emerg(st.form.dest);
+  return `<div class="view"><h2>Women's safety and comfort</h2><p class="muted">Washrooms, pharmacies and help points near you, plus what to know and carry.</p>
+  <div class="loc-actions"><label class="inline">City<select data-f="dest" data-nav="1">${destOpts(st.form.dest)}</select></label><button class="share" data-act="share">Share my location with someone I trust</button></div>
+  <div class="kinds" role="tablist">${K.map(([k, l]) => `<button role="tab" aria-selected="${st.wkind === k}" class="${st.wkind === k ? "on" : ""}" data-act="wkind" data-k="${k}">${l}</button>`).join("")}</div>
+  ${st.wkind === "pharmacy" ? `<p class="hint">Pharmacies, chemists and supermarkets usually stock sanitary pads. Call before you walk far.</p>` : ""}${st.wkind === "toilets" ? `<p class="hint">Tags show women's, unisex or unknown. Look at the sign on arrival. Many malls, cafes and hotels let you use their washroom.</p>` : ""}
+  <div id="nearbox">${nearbyBlock(st.wkind, true)}</div>
+  <section class="panel"><h3>Emergency numbers in ${esc(countryOf(st.form.dest))}</h3><dl class="numbers">${em.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl><p class="hint">Save these in your phone before you go. ${DATA[st.form.dest].ai ? "Confirm them on an official government site." : ""}</p></section>
+  <section class="panel"><h3>Theft, robbery and safety in ${esc(st.form.dest)}</h3><p class="prose">${esc(sec)}</p><p class="hint">Local travel notes, not crime statistics. For official advice check the Ministry of External Affairs, UK foreign travel advice, US travel advisories or Australia's Smartraveller.</p></section>
+  <section class="panel"><h3>Habits that help</h3><ul class="plain"><li>Book stays with recent reviews from women travellers, and a staffed front desk.</li><li>Arrive in daylight, and plan how you will get back before you go out at night.</li><li>Use licensed taxis or app rides and share the trip details with someone.</li><li>Keep your phone charged, carry a power bank, and download an offline map.</li><li>Split cash and cards between two places. Leave the passport in the room safe, carry a photo of it.</li></ul></section>
+  <section class="panel"><h3>What to carry</h3><ul class="plain">${WOMEN_CARRY.map((x) => `<li>${x}</li>`).join("")}</ul></section></div>`;
+}
+function staysView() {
+  const SL = Object.fromEntries(Object.entries(STAY_LEVELS).map(([k, v]) => [k, Math.round(v * PF(st.form.dest))]));
+  const s = st.form.stay, lo = +s.min || 0, hi = +s.max || 0, top = Math.max(...Object.values(SL), hi);
+  const fits = Object.keys(SL).filter((k) => k !== "dorm" && (!lo || SL[k] >= lo) && (!hi || SL[k] <= hi));
+  const c = DATA[st.form.dest], anchors = c.places.slice(0, 3);
+  const samples = [["hostel", "Backpackers hostel", false, "dorm"], ["guest_house", "Family guest house", s.ac === "non_ac" ? false : true, "room"], ["hotel", "Seaside or city hotel", true, "hotel"]].map(([t, n, ac, kind], i) => ({ name: `Sample ${n} near ${anchors[i].name}`, type: t, ac, kind, lat: anchors[i].lat, lng: anchors[i].lng }))
+    .filter((x) => (s.ac === "ac" ? x.ac : s.ac === "non_ac" ? !x.ac : true) && (s.kind === "any" || s.kind === x.kind));
+  const q = encodeURIComponent(st.form.dest);
+  const links = [["Booking.com", `https://www.booking.com/searchresults.html?ss=${q}`, "Hotels, guest houses, apartments."], ["OYO", `https://www.oyorooms.com/search?location=${q}`, "Budget rooms across India."], ["Airbnb", `https://www.airbnb.com/s/${q}/homes`, "Homestays and apartments, good for longer stays."], ["Hostelworld", `https://www.hostelworld.com/s?q=${q}`, "Dorms, some with women-only rooms."], ["Google Hotels", `https://www.google.com/travel/hotels/${q}`, "Compares prices across sites."]];
+  return `<div class="view"><h2>Rooms and stays</h2><p class="muted">Set your price range per night. You will see where it falls, stays nearby, and where to check live rates.</p>
+  <div class="two-col"><div class="form"><label>City<select data-f="dest" data-nav="1">${destOpts(st.form.dest)}</select></label>${stayFields(s)}</div>
+  <div id="staysright"><section class="panel" style="margin-top:0"><h3>Typical price per night</h3><ul class="levels">${Object.entries(SL).map(([k, v]) => `<li class="${fits.includes(k) ? "fits" : ""}"><span>${STAY_NAMES[k]}${k === "dorm" ? " (per bed)" : ""}</span><div class="lv"><i style="width:${(v / top) * 100}%"></i></div><b>${money(v)}</b></li>`).join("")}</ul>
+  ${lo || hi ? `<p class="hint">Your range ${lo ? money(lo) : "any"} to ${hi ? money(hi) : "any"}${fits.length ? ` matches ${fits.map((x) => STAY_NAMES[x].toLowerCase()).join(", ")}.` : " is outside the usual levels here. Prices may be unrealistic."}</p>` : ""}<p class="hint">Typical price per room per night in India. Real prices change with season and demand.</p></section>
+  <section class="panel"><h3>Stays near ${esc(st.form.dest)} (samples)</h3><ul class="items cols">${samples.map((x) => `<li class="item"><b>${esc(x.name)}</b><p class="muted">${x.type.replace("_", " ")} · AC ${x.ac ? "yes" : "no"}</p><p class="links"><a href="https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}" target="_blank" rel="noreferrer">Directions</a></p></li>`).join("") || `<li class="muted">No samples match these filters.</li>`}</ul></section>
+  <section class="panel"><h3>Check live rates and availability</h3><ul class="plain">${links.map(([n, u, d]) => `<li><a href="${u}" target="_blank" rel="noreferrer">${n}</a> · ${d}</li>`).join("")}</ul></section>
+  <section class="panel"><h3>Ask before you book</h3><ul class="plain"><li>Is the room AC or non-AC, and is the AC included in the price?</li><li>Is the bathroom private? Is there hot water all day?</li><li>Is there a safe or a locker, and a 24 hour front desk?</li><li>How far is it from the places in your plan, and is the road lit at night?</li><li>For long stays, ask for a weekly or monthly rate.</li></ul></section></div></div></div>`;
+}
+function transportView() {
+  const O = [["Indian Railways enquiry", "train", "https://enquiry.indianrail.gov.in/", "139", "", "Train running status and enquiries."], ["IRCTC", "train", "https://www.irctc.co.in/", "14646", "care@irctc.co.in", "Official train ticket booking."], ["redBus", "bus", "https://www.redbus.in/", "", "", "Intercity bus tickets across most states."], ["Uber India", "cab", "https://www.uber.com/in/en/", "", "", "App cabs in larger cities."], ["Ola", "cab", "https://www.olacabs.com/", "", "", "App cabs and autos in many cities."], ["Rapido", "bike taxi", "https://www.rapido.bike/", "", "", "Bike taxis and autos for short rides."], ["IndiGo", "flight", "https://www.goindigo.in/", "", "", "Domestic flights."], ["Air India", "flight", "https://www.airindia.com/", "", "", "Domestic and international flights."], ["ixigo", "all", "https://www.ixigo.com/", "", "", "Compare trains, buses and flights."], ["Rome2Rio", "all", "https://www.rome2rio.com/", "", "", "Every way to get from A to B."]];
+  ensurePos(); const near = DATA[st.form.dest].facilities.transport; const dq = encodeURIComponent(st.form.dest); if (DATA[st.form.dest].ai) O.length = 0, O.push(["Rome2Rio", "all", "https://www.rome2rio.com/map/" + dq, "", "", "Compare trains, buses, flights and ferries to " + st.form.dest + "."], ["Skyscanner", "flight", "https://www.skyscanner.co.in/", "", "", "Compare flights."], ["Google Maps transit", "local", "https://www.google.com/maps/dir/?api=1&destination=" + dq + "&travelmode=transit", "", "", "Live public transport directions."]);
+  return `<div class="view"><h2>Getting there and around</h2><p class="muted">Official sites and contacts for trains, buses, flights and rides. Confirm numbers and fares on the official site.</p>
+  <label class="inline">City<select data-f="dest" data-nav="1">${destOpts(st.form.dest)}</select></label>
+  <section class="panel"><h3>Book and compare</h3><ul class="items cols">${O.map(([n, k, w, p, e, d]) => `<li class="item"><div class="item-top"><b>${n}</b><span>${k}</span></div><p class="muted">${d}</p><p class="links"><a href="${w}" target="_blank" rel="noreferrer">Website</a>${p ? `<a href="tel:${p}">Call ${p}</a>` : ""}${e ? `<a href="mailto:${e}">${e}</a>` : ""}</p></li>`).join("")}</ul></section>
+  ${DATA[st.form.dest].local && DATA[st.form.dest].local.length ? `<section class="panel"><h3>How people get around in ${esc(st.form.dest)}</h3><ul class="plain">${DATA[st.form.dest].local.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>` : ""}<section class="panel"><h3>Stations and stands in ${esc(st.form.dest)}</h3><ul class="items cols">${near.map((n) => `<li class="item"><b>${esc(n.name)}</b><p class="links"><a href="https://www.google.com/maps/dir/?api=1&destination=${n.lat},${n.lng}" target="_blank" rel="noreferrer">Directions</a></p></li>`).join("")}</ul></section>
+  <section class="panel"><h3>Emergency numbers in ${esc(countryOf(st.form.dest))}</h3><dl class="numbers">${(DATA[st.form.dest].emergency ? emerg(st.form.dest) : [["Emergency", "112"], ["Police", "100"], ["Ambulance", "102 or 108"], ["Railway", "139"]]).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></section></div>`;
+}
+function tripsView() {
+  if (!st.user) return `<div class="view"><h2>My trips</h2><p class="muted">Log in to see the trips you saved.</p><button class="primary" data-act="auth" data-m="login" style="justify-self:start">Log in or sign up</button></div>`;
+  const list = users()[st.user].trips;
+  return `<div class="view"><h2>My trips</h2>${list.length ? `<ul class="items cols">${list.map((t) => `<li class="item"><div class="item-top"><b>${esc(t.title)}</b><span>${t.saved}</span></div><p class="links"><button class="link" data-act="open-trip" data-id="${t.id}">Open</button><button class="link danger" data-act="del-trip" data-id="${t.id}">Delete</button></p></li>`).join("")}</ul>` : `<p class="muted">No saved trips yet. Plan one and choose Save trip.</p>`}<p class="hint">Prototype accounts are stored only in this browser. The full app keeps them in a database.</p></div>`;
+}
+
+/* ---------- dialogs ---------- */
+function authDialog(mode) {
+  $("#layer").innerHTML = `<div class="overlay" data-act="close-modal"><form class="modal" id="authform" data-mode="${mode}" aria-labelledby="at"><h2 id="at">${mode === "signup" ? "Create your account" : "Welcome back"}</h2>
+  <p class="muted">${mode === "signup" ? "Save trips and keep your settings." : "Log in to see your saved trips."}</p>
+  ${mode === "signup" ? `<label>Name<input id="a-name" autocomplete="name" required></label>` : ""}<label>Email<input id="a-email" type="email" autocomplete="email" required></label>
+  <label>Password<input id="a-pw" type="password" autocomplete="${mode === "signup" ? "new-password" : "current-password"}" required></label>${mode === "signup" ? `<p class="hint">At least 8 characters.</p>` : ""}
+  <p class="error" id="a-err" role="alert" hidden></p><button class="primary">${mode === "signup" ? "Sign up" : "Log in"}</button>
+  <p class="switch">${mode === "signup" ? "Already have an account?" : "New here?"} <button type="button" class="link" data-act="auth" data-m="${mode === "signup" ? "login" : "signup"}">${mode === "signup" ? "Log in" : "Create an account"}</button></p>
+  <p class="hint">Prototype: accounts live only in this browser.</p><button type="button" class="close" data-act="close-modal" aria-label="Close">Close</button></form></div>`;
+  $("#authform").addEventListener("click", (e) => e.stopPropagation());
+  setTimeout(() => $("#authform input").focus(), 30);
+}
+function settingsDialog() {
+  const sg = (name, val, opts) => seg(name, val, opts);
+  $("#layer").innerHTML = `<div class="overlay side-sheet" data-act="close-modal"><aside class="sheet" id="sheet" aria-label="Customise"><div class="sheet-head"><h2>Customise</h2><button class="link" data-act="close-modal">Done</button></div>
+  <fieldset><legend>Theme</legend>${sg("s.theme", S.theme, [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]])}</fieldset>
+  <fieldset><legend>Colour theme</legend><div class="swatches">${Object.entries(ACCENTS).map(([k, a]) => `<button type="button" class="${S.accent === k ? "on" : ""}" style="background:linear-gradient(135deg,${a[2]} 50%,${a[0]} 50%)" aria-label="${k}" aria-pressed="${S.accent === k}" data-act="accent" data-k="${k}"></button>`).join("")}</div><label class="inline" style="margin-top:.7rem">Your own colour<input type="color" value="${S.custom || "#0e7cc4"}" data-f="s.custom" aria-label="Custom colour"></label></fieldset>
+  <fieldset><legend>Text size</legend>${sg("s.size", S.size, [["s", "Small"], ["m", "Medium"], ["l", "Large"]])}</fieldset>
+  <fieldset><legend>Animations</legend>${sg("s.motion", S.motion ? "on" : "off", [["on", "On"], ["off", "Off"]])}</fieldset>
+  <fieldset><legend>Currency</legend>${sg("s.currency", S.currency, [["INR", "Rs INR"], ["USD", "$ USD"], ["EUR", "€ EUR"], ["GBP", "£ GBP"]])}</fieldset>
+  <fieldset><legend>Distance</legend>${sg("s.units", S.units, [["km", "Kilometres"], ["mi", "Miles"]])}</fieldset>
+  <fieldset><legend>Temperature</legend>${sg("s.temp", S.temp, [["C", "°C"], ["F", "°F"]])}</fieldset>
+  <p class="hint">Saved in this browser.</p><button class="link" data-act="reset-s" style="justify-self:start">Reset to defaults</button></aside></div>`;
+  $("#sheet").addEventListener("click", (e) => { if (!e.target.closest("#sheet [data-act]")) e.stopPropagation(); });
+}
+
+/* ---------- render and events ---------- */
+function render(keepScroll) {
+  applyS(); $("#nav").innerHTML = navHTML();
+  const v = { plan: planView, near: nearView, women: womenView, stays: staysView, transport: transportView, trips: tripsView }[st.view];
+  const y = window.scrollY; $("#app").innerHTML = v(); if (keepScroll) window.scrollTo(0, y);
+  if (st.view === "plan" && st.trip && st.tab === "costs") countUp();
+}
+function countUp() {
+  const el = $("#bigtotal"); if (!el || !S.motion) return; const to = +el.dataset.v; let t0;
+  const step = (t) => { t0 = t0 || t; const p = Math.min(1, (t - t0) / 700); el.textContent = money(Math.round(to * (1 - (1 - p) ** 3))); if (p < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
+}
+function runPlan() {
+  const f = st.form;
+  st.trip = planTrip({ dest: f.dest, days: days(), travelers: +f.travelers, budget: +f.budget, start: f.start, pace: f.pace, mode: f.mode, interests: f.interests, stay: f.stay });
+  st.tab = "plan"; st.day = 0; st.active = null; st.view = "plan"; render(); window.scrollTo(0, 0);
+}
+function setPath(obj, path, val) { const k = path.split("."); let o = obj; k.slice(0, -1).forEach((x) => (o = o[x])); o[k.at(-1)] = val; }
+function refreshStays() { const keep = document.activeElement && document.activeElement.dataset.f; const y = scrollY; $("#app").innerHTML = staysView(); scrollTo(0, y); if (keep) { const el = document.querySelector(`[data-f="${keep}"]`); if (el) { el.focus(); if (el.setSelectionRange && el.type !== "number") try { el.setSelectionRange(99, 99); } catch {} } } }
+
+document.addEventListener("click", async (e) => {
+  const t = e.target.closest("[data-act]"); if (!t) return;
+  const a = t.dataset.act;
+  if (a === "close-modal" && (e.target === t || t.tagName === "BUTTON")) { $("#layer").innerHTML = ""; return; }
+  if (a === "view") { st.view = t.dataset.v; st.menu = false; st.active = null; render(); window.scrollTo(0, 0); }
+  else if (a === "menu") { st.menu = !st.menu; $("#nav").innerHTML = navHTML(); drawer(); }
+  else if (a === "go") { const v = t.dataset.v; st.menu = false; if (v === "settings") { drawer(); settingsDialog(); return; } if (t.dataset.t) st.ttab = t.dataset.t; st.view = v; st.active = null; render(); window.scrollTo(0, 0); }
+  else if (a === "theme") { S.theme = isDark() ? "light" : "dark"; render(true); }
+  else if (a === "samples") { loadSamples(); render(); toast("Three sample trips added."); }
+  else if (a === "ttab") { st.ttab = t.dataset.k; render(true); }
+  else if (a === "dtype") { st.dtype = t.dataset.k; render(true); }
+  else if (a === "dguide") guideDialog(t.dataset.n);
+  else if (a === "plan-dest") { st.menu = false; $("#layer").innerHTML = ""; const k = await ensureDest(t.dataset.n); if (!k) return; st.form.dest = k; st.pos = null; st.trip = null; runPlan(); }
+  else if (a === "world-add") { const k = await ensureDest($("#world-q").value); if (!k) return; st.form.dest = k; st.pos = null; st.trip = null; runPlan(); }
+  else if (a === "readall") { const r = store.get("pace:read", {}); notifs().forEach((n) => (r[n.id] = true)); store.set("pace:read", r); render(true); }
+  else if (a === "notif") { const r = store.get("pace:read", {}); r[t.dataset.id] = true; store.set("pace:read", r); const go = t.dataset.go; if (go === "trip") { const tr = myTrips().find((x) => x.id === +t.dataset.tid); if (tr) { st.form = tr.form; runPlan(); return; } } st.view = go === "trip" ? "trips" : go; render(); window.scrollTo(0, 0); }
+  else if (a === "settings") settingsDialog();
+  else if (a === "auth") { st.menu = false; drawer(); authDialog(t.dataset.m); }
+  else if (a === "logout") { st.menu = false; st.user = null; store.set("pace:session", null); render(); toast("Logged out."); }
+  else if (a === "int") { const i = st.form.interests, k = t.dataset.k; st.form.interests = i.includes(k) ? i.filter((x) => x !== k) : [...i, k]; t.classList.toggle("on"); t.setAttribute("aria-pressed", st.form.interests.includes(k)); }
+  else if (a === "amen") { const i = st.form.stay.amenities, k = t.dataset.k; st.form.stay.amenities = i.includes(k) ? i.filter((x) => x !== k) : [...i, k]; t.classList.toggle("on"); }
+  else if (a === "tab") { st.tab = t.dataset.k; $("#app").innerHTML = planView(); if (st.tab === "costs") countUp(); }
+  else if (a === "day") { const i = +t.dataset.i; if (i >= 0 && i < st.trip.days.length) { st.day = i; st.active = null; $("#app").innerHTML = planView(); const tb = document.querySelector(".day-tabs .on"); tb && tb.scrollIntoView({ inline: "center", block: "nearest" }); } }
+  else if (a === "pick") { st.active = t.dataset.id; document.querySelectorAll("[data-act=pick]").forEach((n) => { n.classList.toggle("is-active", n.dataset.id === st.active); n.classList.toggle("on", n.dataset.id === st.active); }); }
+  else if (a === "kind") { st.kind = t.dataset.k; st.active = null; render(true); }
+  else if (a === "wkind") { st.wkind = t.dataset.k; st.active = null; render(true); }
+  else if (a === "women-toggle") { st.women = t.checked; $("#tabbody").innerHTML = packHTML(packTrip()); }
+  else if (a === "save") { const tr = { id: Date.now(), title: `${st.trip.req.dest}, ${st.form.value} ${st.form.unit}`, saved: today, form: JSON.parse(JSON.stringify(st.form)) }; saveTrips([tr, ...myTrips()]); render(true); toast(st.user ? "Trip saved to your account." : "Trip saved on this device. Log in to keep it on your account."); }
+  else if (a === "copy") { const text = st.trip.days.map((d) => `Day ${d.day}${d.kind !== "active" ? " - " + d.kind + " day" : ""}\n` + d.stops.map((s) => `[ ] ${hhmm(s.start)}  ${s.place.name}`).join("\n")).join("\n\n"); try { await navigator.clipboard.writeText(text); toast("Checklist copied"); } catch { toast("Copy is blocked in this browser"); } }
+  else if (a === "open-trip") { const tr = myTrips().find((x) => x.id === +t.dataset.id); if (tr) { st.form = JSON.parse(JSON.stringify(tr.form)); st.menu = false; runPlan(); } }
+  else if (a === "del-trip") { saveTrips(myTrips().filter((x) => x.id !== +t.dataset.id)); render(true); toast("Trip deleted."); }
+  else if (a === "accent") { S.accent = t.dataset.k; applyS(); settingsDialog(); }
+  else if (a === "reset-s") { S = { theme: "auto", accent: "marigold", size: "m", motion: true, currency: "INR", units: "km", temp: "C" }; applyS(); settingsDialog(); render(true); }
+  else if (a === "share") { ensurePos(); const text = `I am here: https://www.openstreetmap.org/?mlat=${st.pos.lat}&mlon=${st.pos.lng}#map=17/${st.pos.lat}/${st.pos.lng}`; try { await navigator.clipboard.writeText(text); toast("Location link copied. Send it to someone you trust."); } catch { toast(text); } }
+});
+document.addEventListener("click", (e) => { const s = e.target.closest("svg#nearmap"); if (!s || e.target.closest(".pt")) return; const r = s.getBoundingClientRect(), m = maps.nearmap, p = m.inv(((e.clientX - r.left) / r.width) * m.W, ((e.clientY - r.top) / r.height) * m.H); st.pos = { lat: p.lat, lng: p.lng, city: st.form.dest, label: "A spot you picked" }; $("#nearbox").innerHTML = nearbyBlock(st.view === "women" ? st.wkind : st.kind, st.view === "women"); });
+document.addEventListener("change", (e) => {
+  const t = e.target;
+  if (t.dataset.act === "spot") { const p = DATA[st.form.dest].places.find((x) => x.id === t.value); if (p) { st.pos = { lat: p.lat, lng: p.lng, city: st.form.dest, label: p.name }; $("#nearbox").innerHTML = nearbyBlock(st.view === "women" ? st.wkind : st.kind, st.view === "women"); } return; }
+  if (t.dataset.act === "women-toggle") { st.women = t.checked; $("#tabbody").innerHTML = packHTML(packTrip()); return; }
+  if (t.dataset.ck) { const c = store.get("pace:checks", {}); c[t.dataset.ck] = t.checked; store.set("pace:checks", c); return; }
+  if (t.dataset.pk) { const c = store.get("pace:pack", {}); c[t.dataset.pk] = t.checked; store.set("pace:pack", c); return; }
+  const f = t.dataset.f; if (!f) return;
+  if (f.startsWith("s.")) { const k = f.slice(2); S[k] = k === "motion" ? t.value === "on" : t.value; if (k === "custom") S.accent = "custom"; applyS(); settingsDialog(); render(true); return; }
+  const val = t.type === "number" ? t.value : t.value;
+  setPath(st.form, f, ["pace", "mode"].includes(f) || f.startsWith("stay.") || f === "dest" || f === "unit" ? val : val);
+  if (f === "dest") { st.pos = null; st.trip = null; if (t.dataset.nav) render(true); else render(true); }
+  else if (f === "pace" || f === "mode") render(true);
+});
+document.addEventListener("input", (e) => { const t = e.target, f = t.dataset.f; if (!f || f.startsWith("s.")) return; if (t.type === "number" || t.type === "date") { setPath(st.form, f, t.value); if (t.dataset.live && st.view === "stays") refreshStays(); } });
+document.addEventListener("submit", async (e) => {
+  if (e.target.id === "planform") { e.preventDefault(); runPlan(); }
+  if (e.target.id === "authform") {
+    e.preventDefault(); const err = $("#a-err"), mode = e.target.dataset.mode; err.hidden = true;
+    try {
+      const email = mode === "signup" ? await signup($("#a-name").value, $("#a-email").value, $("#a-pw").value) : await login($("#a-email").value, $("#a-pw").value);
+      st.user = email; store.set("pace:session", email); { const g = store.get(GUEST, []); if (g.length) { const u = users(); u[email].trips = [...g, ...u[email].trips]; store.set("pace:users", u); store.set(GUEST, []); } } $("#layer").innerHTML = ""; render(true); toast(`Hi ${users()[email].name.split(" ")[0]}, you are in.`);
+    } catch (x) { err.textContent = x.message; err.hidden = false; }
+  }
+});
+/* ===== v3 app shell: drawer menu, dashboard, trips, discover, notifications ===== */
+const IC = {
+  home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  clip: '<path d="M9 4h6v3H9zM7 5H5v16h14V5h-2M9 12h6M9 16h4"/>',
+  history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+  pin: '<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  shield: '<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/>',
+  bed: '<path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-8v5"/><circle cx="7" cy="11" r="1.5"/>',
+  bus: '<rect x="4" y="3" width="16" height="14" rx="2"/><path d="M4 11h16M7 21v-2M17 21v-2"/><circle cx="8" cy="14" r=".8"/><circle cx="16" cy="14" r=".8"/>',
+  bag: '<path d="M6 8h12l1 12H5zM9 8V6a3 3 0 0 1 6 0v2"/>',
+  bell: '<path d="M6 16v-5a6 6 0 1 1 12 0v5l2 2H4zM10 21h4"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  out: '<path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 8l4 4-4 4M20 12H9"/>',
+  map: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/>',
+  food: '<path d="M6 3v8a2 2 0 0 0 2 2v8M10 3v8M6 7h4M17 21V3c-2 1-3.5 4-3.5 8h3.5"/>',
+  pill: '<rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(-35 12 12)"/><path d="m9 8 6 8"/>',
+  drop: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+  bench: '<path d="M4 11h16v4H4zM6 15v4M18 15v4M5 11V7h14v4"/>',
+};
+const ico = (n, s = 20) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const fd = (iso) => new Date(iso + "T00:00:00Z").toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
+const addDays = (iso, n) => { const d = new Date(iso + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const diffDays = (a, b) => Math.round((new Date(b + "T00:00:00Z") - new Date(a + "T00:00:00Z")) / 864e5);
+const isDark = () => S.theme === "dark" || (S.theme === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+const COLS = ["#17304f", "#f0a202", "#0e8a8c", "#8a97a8", "#7a5af8", "#d6457a"];
+
+/* trips: saved to the account, or to this device when logged out */
+const GUEST = "pace:guest";
+const myTrips = () => (st.user ? users()[st.user].trips : store.get(GUEST, []));
+function saveTrips(list) { if (st.user) { const u = users(); u[st.user].trips = list; store.set("pace:users", u); } else store.set(GUEST, list); }
+const reqOf = (f) => ({ dest: f.dest, days: Math.min(90, f.value * { days: 1, weeks: 7, months: 30 }[f.unit]), travelers: +f.travelers, budget: +f.budget, start: f.start, pace: f.pace, mode: f.mode, interests: f.interests, stay: f.stay });
+const tcache = {};
+const tripPlan = (tr) => tcache[tr.id] || (tcache[tr.id] = planTrip(reqOf(tr.form)));
+function tripInfo(tr) {
+  const t = tripPlan(tr), n = t.days.length, start = tr.form.start, end = addDays(start, n - 1), s = diffDays(today, start), e = diffDays(today, end);
+  return { t, n, start, end, startsIn: s, dayNo: 1 - s, status: e < 0 ? "past" : s > 0 ? "planning" : "ongoing" };
+}
+const withInfo = () => myTrips().filter((x) => DATA[x.form.dest]).map((x) => ({ x, i: tripInfo(x) }));
+function focusTrip() {
+  const l = withInfo();
+  return l.find((o) => o.i.status === "ongoing") || l.filter((o) => o.i.status === "planning").sort((a, b) => a.i.startsIn - b.i.startsIn)[0] || l[0] || null;
+}
+const packTrip = () => st.trip || (focusTrip() ? focusTrip().i.t : planTrip(reqOf(st.form)));
+function packDone(t) { const all = Object.entries(packList(t, false)).flatMap(([k, v]) => v.map((it) => k + it)), c = store.get("pace:pack", {}); return all.length ? Math.round((all.filter((k) => c[k]).length / all.length) * 100) : 0; }
+function loadSamples() {
+  const base = (dest, value, unit, trav, budget, off, interests) => ({ ...JSON.parse(JSON.stringify(st.form)), dest, value, unit, travelers: trav, budget, start: addDays(today, off), interests });
+  const mk = (k, f) => ({ id: Date.now() + k, title: `${f.dest}, ${f.value} ${f.unit}`, saved: today, form: f });
+  saveTrips([mk(1, base("Jaipur", 4, "days", 3, 35000, 18, ["heritage", "food", "culture"])), mk(2, base("Goa", 1, "weeks", 4, 60000, -2, ["food", "nature", "heritage"])), mk(3, base("Kolkata", 3, "days", 2, 20000, -40, ["heritage", "food"])), ...myTrips()]);
+}
+
+/* notifications are built from your trips, weather and safety */
+function notifs() {
+  const out = [];
+  withInfo().forEach(({ x, i }) => {
+    const d = x.form.dest, b = i.t.budget, [hi, lo, rain] = DATA[d].weather;
+    if (i.status === "ongoing") { const day = i.t.days[Math.min(i.dayNo - 1, i.n - 1)], s0 = day.stops[0]; out.push({ id: "on" + x.id, ic: "pin", tone: "go", title: `Day ${i.dayNo} of ${i.n} in ${d}`, body: s0 ? `First stop today: ${s0.place.name} at ${hhmm(s0.start)}.` : "Today is a rest day. Nothing planned.", go: "trip", tid: x.id }); }
+    if (i.status === "planning" && i.startsIn <= 45) out.push({ id: "up" + x.id, ic: "cal", tone: "", title: `${d} starts in ${i.startsIn} ${i.startsIn === 1 ? "day" : "days"}`, body: `${packDone(i.t)}% of your packing list is ticked. Check tickets for popular sights.`, go: "pack" });
+    if (i.status !== "past" && b.over > 0) out.push({ id: "ov" + x.id, ic: "bag", tone: "warn", title: `${d} plan is ${money(b.over)} over budget`, body: "Try a cheaper stay level or drop a paid sight.", go: "trip", tid: x.id });
+    if (i.status !== "past" && rain >= 30) out.push({ id: "rn" + x.id, ic: "drop", tone: "warn", title: `Rain likely during ${d}`, body: "Your plan has indoor swaps for outdoor stops. Pack a poncho.", go: "trip", tid: x.id });
+    if (i.status === "past") out.push({ id: "pa" + x.id, ic: "history", tone: "", title: `${d} trip finished`, body: `You planned ${money(b.total)} for ${i.n} days. Open it to reuse the plan.`, go: "trip", tid: x.id });
+  });
+  out.push({ id: "safe", ic: "shield", tone: "", title: "Crowded market tip", body: "Keep your phone and wallet in a front pocket or zipped bag. Pickpockets work busy lanes and bus doors.", go: "women" });
+  out.push({ id: "hi", ic: "bell", tone: "", title: "Welcome to Pace", body: "Use the menu at the top left to reach every part of the app.", go: "dash" });
+  return out;
+}
+const unread = () => { const r = store.get("pace:read", {}); return notifs().filter((n) => !r[n.id]).length; };
+
+/* menu drawer */
+const MENU = [
+  ["Overview", [["dash", "Dashboard", "home"]]],
+  ["Trips", [["plan", "Plan a trip", "plus"], ["trips:latest", "Latest trip", "flag"], ["trips:planning", "Planning", "clip"], ["trips:past", "Past trips", "history"], ["trips:all", "All trips", "cal"]]],
+  ["Explore", [["discover", "Discover places", "globe"], ["near", "Near me", "pin"], ["women", "Women's safety", "shield"], ["stays", "Stays and rooms", "bed"], ["transport", "Transport", "bus"], ["pack", "Pack and tickets", "bag"]]],
+  ["Account", [["notifs", "Notifications", "bell"], ["settings", "Settings", "gear"]]],
+];
+const TITLES = { dash: "Dashboard", plan: "Plan a trip", trips: "My trips", discover: "Discover", near: "Near me", women: "Women's safety", stays: "Stays", transport: "Transport", pack: "Pack and tickets", notifs: "Notifications" };
+function drawer() {
+  const w = $("#drawer"), l = withInfo(), cnt = (s) => l.filter((o) => o.i.status === s).length, nu = unread();
+  const name = st.user ? users()[st.user].name : "";
+  const counts = { "trips:latest": l.length ? 1 : 0, "trips:planning": cnt("planning"), "trips:past": cnt("past"), "trips:all": l.length, notifs: nu };
+  w.className = "drawer-wrap" + (st.menu ? " open" : "");
+  w.innerHTML = `<div class="scrim" data-act="menu"></div><aside class="drawer" aria-label="Menu" ${st.menu ? "" : "inert"}>
+  <div class="d-prof">${st.user ? `<b>Namaste, ${esc(name.split(" ")[0])}</b><small>${esc(st.user)}</small>` : `<b>Welcome to Pace</b><small>Log in to keep trips and settings on your account.</small><div class="row2"><button data-act="auth" data-m="login">Log in</button><button class="solidw" data-act="auth" data-m="signup">Sign up</button></div>`}</div>
+  ${MENU.map(([g, items]) => `<div class="d-group"><h5>${g}</h5>${items.map(([k, label, ic]) => { const [v, tb] = k.split(":"), on = st.view === v && (!tb || (st.ttab || "all") === tb) && v !== "settings"; const c = counts[k]; return `<button class="d-item ${on ? "on" : ""}" data-act="go" data-v="${v}" ${tb ? `data-t="${tb}"` : ""}>${ico(ic)}<span>${label}</span>${c ? `<span class="count ${k === "notifs" ? "hot" : ""}">${c}</span>` : ""}</button>`; }).join("")}</div>`).join("")}
+  <div class="d-foot">${st.user ? `<button class="d-item" data-act="logout">${ico("out")}<span>Log out</span></button>` : `<p class="hint" style="margin:0">Trips you save while logged out stay on this device.</p>`}</div></aside>`;
+}
+function navHTML() {
+  const nu = unread(), ini = st.user ? esc(users()[st.user].name.trim()[0].toUpperCase()) : "";
+  return `<button class="burger" data-act="menu" aria-expanded="${st.menu}" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <button class="brand" data-act="view" data-v="dash" aria-label="Pace dashboard">Pace</button><span class="crumb">${TITLES[st.view] || ""}</span><span class="spacer"></span>
+  <button class="iconbtn" data-act="theme" aria-label="Switch between light and dark">${ico(isDark() ? "sun" : "moon")}</button>
+  <button class="iconbtn" data-act="go" data-v="notifs" aria-label="Notifications, ${nu} unread">${ico("bell")}${nu ? `<span class="badge">${nu}</span>` : ""}</button>
+  ${st.user ? `<button class="avatar" data-act="menu" aria-label="Account menu">${ini}</button>` : `<button class="solid" data-act="auth" data-m="login">Log in</button>`}`;
+}
+
+/* dashboard */
+const spark = (v, w = 110, h = 30) => { if (!v.length) return ""; const m = Math.max(...v, 1), bw = w / (v.length * 1.5); return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${v.slice(-8).map((x, k) => `<rect x="${k * bw * 1.5}" y="${h - Math.max(3, (x / m) * h)}" width="${bw}" height="${Math.max(3, (x / m) * h)}" rx="2" fill="${k === Math.min(v.length, 8) - 1 ? "var(--accent)" : "var(--line)"}"/>`).join("")}</svg>`; };
+function donut(lines, total) {
+  const r = 62, c = 2 * Math.PI * r; let off = 0;
+  return `<svg width="170" height="170" viewBox="0 0 170 170" role="img" aria-label="Spending split"><g transform="rotate(-90 85 85)">${lines.map((l, k) => { const len = (l.total / total) * c, s = `<circle cx="85" cy="85" r="${r}" fill="none" stroke="${COLS[k]}" stroke-width="22" stroke-dasharray="${len - 1.5} ${c - len + 1.5}" stroke-dashoffset="${-off}"/>`; off += len; return s; }).join("")}</g><text x="85" y="82" text-anchor="middle" font-size="11" fill="var(--ink-3)">Estimated</text><text x="85" y="102" text-anchor="middle" font-size="17" font-weight="800" fill="var(--ink)">${money(total)}</text></svg>`;
+}
+function ring(pct) { const r = 30, c = 2 * Math.PI * r; return `<svg width="76" height="76" viewBox="0 0 76 76" role="img" aria-label="${pct}% packed"><circle cx="38" cy="38" r="${r}" fill="none" stroke="var(--line)" stroke-width="8"/><circle cx="38" cy="38" r="${r}" fill="none" stroke="var(--teal)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(pct / 100) * c} ${c}" transform="rotate(-90 38 38)"/><text x="38" y="43" text-anchor="middle" font-size="16" font-weight="800" fill="var(--ink)">${pct}%</text></svg>`; }
+function nearTop(dest, kind, filt) { const c = DATA[dest], [lat, lng] = c.center; let l = (c.facilities[kind] || []).map((x) => ({ ...x, d: Math.round(haversine({ lat, lng }, x) * 1000) })).sort((a, b) => a.d - b.d); if (filt) { const f = l.filter(filt); if (f.length) l = f; } return l[0]; }
+function dashView() {
+  const list = withInfo(), f = focusTrip(), name = st.user ? users()[st.user].name.split(" ")[0] : "traveller", h = new Date().getHours();
+  const greet = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening", tot = (fn) => list.reduce((a, o) => a + fn(o), 0);
+  const stops = (o) => o.i.t.days.reduce((a, d) => a + d.stops.length, 0);
+  const kp = [["Trips planned", list.length, "int", list.map((_, k) => k + 1)], ["Days of travel", tot((o) => o.i.n), "int", list.map((o) => o.i.n)], ["Estimated spend", tot((o) => o.i.t.budget.total), "money", list.map((o) => o.i.t.budget.total)], ["Stops planned", tot(stops), "int", list.map(stops)]];
+  const dest = f ? f.x.form.dest : st.form.dest, [hi, lo, rain] = DATA[dest].weather;
+  let hero;
+  if (f) {
+    const { x, i } = f, t = i.t, b = t.budget, di = i.status === "ongoing" ? Math.min(i.dayNo - 1, i.n - 1) : 0;
+    const pts = t.days[di].stops.map((s, k) => ({ id: s.place.id, lat: s.place.lat, lng: s.place.lng, label: k + 1, title: s.place.name }));
+    const big = i.status === "ongoing" ? `Day ${i.dayNo}` : i.status === "planning" ? i.startsIn : "Done", sub = i.status === "ongoing" ? `of ${i.n}` : i.status === "planning" ? (i.startsIn === 1 ? "day to go" : "days to go") : "trip finished";
+    const lab = { ongoing: "On now", planning: "Upcoming", past: "Past trip" }[i.status];
+    hero = `<div><span class="pill ${i.status === "ongoing" ? "go" : i.status === "planning" ? "plan" : "past"}">${lab}</span><h2 style="margin-top:.5rem">${esc(dest)}</h2><p class="meta">${fd(i.start)} to ${fd(i.end)} · ${x.form.travelers} ${+x.form.travelers === 1 ? "traveller" : "travellers"}</p>
+    <div class="countdown"><b class="cnt" data-v="${typeof big === "number" ? big : 0}" data-fmt="int">${big}</b><span>${sub}</span></div>
+    <div class="hstats"><div><b>${money(b.total)}</b><small>estimated</small></div><div><b>${money(b.perPerson)}</b><small>per person</small></div><div><b>${stops(f)}</b><small>stops</small></div></div>
+    <div class="meter" role="img" aria-label="${Math.round((b.total / b.budget) * 100)}% of budget"><i style="width:${Math.min(100, (b.total / b.budget) * 100)}%"></i></div><p class="meta" style="margin:.4rem 0 0">${b.over > 0 ? `${money(b.over)} over` : `${money(b.budget - b.total)} left of`} your ${money(b.budget)} budget</p>
+    <div class="btns"><button class="first" data-act="open-trip" data-id="${x.id}">Open itinerary</button><button data-act="go" data-v="pack">Pack list</button><button data-act="go" data-v="near">Near me</button></div></div>
+    <div>${mapSVG("heromap", { points: pts, route: pts, h: 270 })}</div>`;
+  } else hero = `<div class="empty" style="grid-column:1/-1;color:#fff"><h2>Plan your first trip</h2><p class="meta" style="max-width:44ch">Pick a place, how long you have and who is coming. Pace builds each day around opening hours, travel time and rest. Not sure yet? Load three sample trips to see the dashboard filled in.</p><div class="btns" style="margin-top:.4rem"><button class="btn pri" data-act="view" data-v="plan">Plan a trip</button><button class="btn" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)" data-act="samples">Load sample trips</button></div></div>`;
+  const spendCard = f ? `<div class="card c7"><h3>Where the money goes <span class="link" style="text-decoration:none;color:var(--ink-3);font-weight:600">${esc(dest)}</span></h3><div class="donut-row">${donut(f.i.t.budget.lines, f.i.t.budget.total)}<ul class="leg2">${f.i.t.budget.lines.map((l, k) => `<li><i style="background:${COLS[k]}"></i>${l.label}<b>${money(l.total)}</b></li>`).join("")}</ul></div></div>` : `<div class="card c7"><h3>Where the money goes</h3><p class="muted">Your spending split appears here once you plan a trip. It covers stay, food, drinks, local transport, entry fees and extras.</p></div>`;
+  const q = (v, ic, label) => `<button data-act="go" data-v="${v}"><span class="gl">${ico(ic)}</span>${label}</button>`;
+  const near = [["toilets", "drop", "Nearest toilet", (x) => x.tags && (x.tags.female === "yes" || x.tags.unisex === "yes")], ["pharmacy", "pill", "Pharmacy (pads, medicine)"], ["market", "bag", "Local market"], ["rest", "bench", "Place to rest"]].map(([k, ic, lb, fl]) => { const x = nearTop(dest, k, fl); return x ? `<li><span class="gl">${ico(ic)}</span><span class="t"><b>${esc(x.name)}</b><small>${lb}</small></span><span class="r">${distM(x.d)}</span></li>` : ""; }).join("");
+  const up = list.filter((o) => o.i.status !== "past").sort((a, b) => a.i.startsIn - b.i.startsIn).slice(0, 4);
+  const s = DATA[dest].sections["Stay safe"] || "";
+  return `<div class="dash"><div class="dash-head"><div><h1>${greet}, ${esc(name)}</h1><p>${new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}. ${f ? "Here is where your trips stand." : "Let us get a trip started."}</p></div><div style="display:flex;gap:.5rem"><button class="btn pri" data-act="view" data-v="plan">Plan a trip</button></div></div>
+  <div class="qa">${q("plan", "plus", "Plan a trip")}${q("discover", "globe", "Discover")}${q("near", "pin", "Near me")}${q("women", "shield", "Women's safety")}${q("stays", "bed", "Stays")}${q("transport", "bus", "Transport")}${q("pack", "bag", "Pack")}</div>
+  <div class="g12"><div class="card hero-trip c8">${hero}</div>
+  <div class="card c4"><h3>Weather in ${esc(dest)}</h3><div class="wx-big"><b>${temp(hi)}</b><span>${temp(lo)} at night</span></div><p class="muted">Typical December, about ${rain}% chance of rain.</p><div class="meter" style="margin:.6rem 0"><i style="width:${Math.min(100, rain * 2)}%;background:var(--teal)"></i></div><p class="hint">${hi >= 30 ? "Hot by day. Plan outdoor stops before 11 am." : lo <= 10 ? "Cold mornings. Carry a warm layer." : "Pleasant. Light layers are enough."} The full app shows the live 7-day forecast.</p>
+  <h3 style="margin-top:1rem">Emergency numbers (${esc(countryOf(dest))})</h3><div class="sos">${emerg(dest).slice(0, 4).map(([k, v]) => `<a href="tel:${esc(String(v).replace(/[^0-9+]/g, ""))}">${esc(v)} ${esc(k)}</a>`).join("")}</div></div></div>
+  <div class="g12">${kp.map(([l, v, fm, sp]) => `<div class="card c3 kpi"><small>${l}</small><b class="cnt" data-v="${v}" data-fmt="${fm}">${fm === "money" ? money(v) : v}</b>${spark(sp)}</div>`).join("")}</div>
+  <div class="g12">${spendCard}<div class="card c5"><h3>Near you now <button class="link" data-act="go" data-v="near">Open map</button></h3><ul class="mini">${near}</ul><p class="hint">Measured from the centre of ${esc(dest)}. The full app uses your live GPS.</p></div></div>
+  <div class="g12"><div class="card c4"><h3>Packing</h3>${f || st.trip ? `<div class="ring-wrap">${ring(packDone(packTrip()))}<p>Items ticked on your list, plus the tickets you need to buy ahead.<br><button class="link" data-act="go" data-v="pack">Open checklist</button></p></div>` : `<p class="muted">Plan a trip to get a packing and tickets list.</p>`}</div>
+  <div class="card c4"><h3>Coming up <button class="link" data-act="go" data-v="trips" data-t="planning">See all</button></h3>${up.length ? `<ul class="mini">${up.map((o) => `<li><span class="gl">${ico("cal")}</span><span class="t"><b>${esc(o.x.form.dest)}</b><small>${fd(o.i.start)} · ${o.i.n} days</small></span><span class="r">${o.i.status === "ongoing" ? "On now" : "in " + o.i.startsIn + "d"}</span></li>`).join("")}</ul>` : `<p class="muted">Nothing scheduled. Pick dates in the planner and the trip shows here.</p>`}</div>
+  <div class="card c4"><h3>Safety brief <button class="link" data-act="go" data-v="women">Women's safety</button></h3><p class="muted">${esc(s ? s.slice(0, 210).replace(/\s+\S*$/, "") + "..." : "Keep copies of your ID, use registered cabs after dark, and share your live location with someone you trust.")}</p></div></div>
+  <div class="card"><h3>Discover <button class="link" data-act="go" data-v="discover">See all places</button></h3><div class="dcards">${DISCOVER.filter((d) => d.plan).map(dcard).join("")}</div></div></div>`;
+}
+
+/* discover: written from general knowledge, check seasons before you book */
+const BANNER = { City: "linear-gradient(135deg,#7a3e9d,#d6457a)", State: "linear-gradient(135deg,#0e8a8c,#2b7de9)", Beach: "linear-gradient(135deg,#0b6fa8,#2fbfb0)", Mountain: "linear-gradient(135deg,#34506b,#7a8fa6)" };
+const DISCOVER = [
+  { n: "Goa", c: "India", t: "Beach", plan: 1, best: "November to February", food: "fish curry rice, prawn balchao, bebinca", culture: "Portuguese-era churches in Old Goa, village feasts and Konkani music.", market: "Mapusa Friday market and the Anjuna flea market on Wednesdays.", tip: "Beaches get crowded and dark early. Use licensed taxis or app cabs at night." },
+  { n: "Kolkata", c: "India", t: "City", plan: 1, best: "October to March", food: "kathi roll, phuchka, mishti doi", culture: "Durga Puja, College Street bookshops, trams and old colonial buildings.", market: "New Market (Hogg Market) and Gariahat.", tip: "Metro is the fastest way across the city and has coaches kept for women." },
+  { n: "Jaipur", c: "India", t: "City", plan: 1, best: "October to March", food: "dal baati churma, pyaaz kachori, ghewar", culture: "Amber Fort, City Palace, block printing and puppet shows.", market: "Johari Bazaar for jewellery and Bapu Bazaar for textiles.", tip: "Bargain politely in bazaars and agree auto fares before you ride." },
+  { n: "Manali", c: "India, Himachal Pradesh", t: "Mountain", best: "March to June, snow from December", food: "siddu, trout fish, Tibetan momos", culture: "Hadimba Temple in the cedar forest and cafes of Old Manali.", market: "Mall Road and the Tibetan market.", tip: "Mountain roads close after snow or landslides. Check road status before you leave." },
+  { n: "Darjeeling", c: "India, West Bengal", t: "Mountain", best: "March to May, October to November", food: "momos, thukpa, Darjeeling tea", culture: "Tea estates, the toy train and Tibetan monasteries.", market: "Chowrasta and the Mall.", tip: "Mist can cover sunrise views at Tiger Hill. Keep a spare day." },
+  { n: "Leh and Ladakh", c: "India", t: "Mountain", best: "June to September", food: "thukpa, skyu, butter tea", culture: "Monasteries at Hemis and Thiksey, and high-altitude lakes.", market: "Leh Main Bazaar.", tip: "Rest the first two days at altitude and drink water. Do not rush to the passes." },
+  { n: "Kerala", c: "India", t: "State", best: "October to March", food: "appam with stew, fish moilee, sadya", culture: "Kathakali, houseboats on the backwaters and temple festivals.", market: "Mattancherry spice market in Kochi.", tip: "Book houseboats through registered operators and carry mosquito repellent." },
+  { n: "Rajasthan", c: "India", t: "State", best: "October to March", food: "laal maas, dal baati churma, ker sangri", culture: "Forts, havelis, folk music and the Pushkar fair in autumn.", market: "Bazaars of Jodhpur and Udaipur.", tip: "Desert nights are cold in winter. Carry a jacket even if the day is warm." },
+  { n: "Gokarna", c: "India, Karnataka", t: "Beach", best: "October to March", food: "fresh seafood thali", culture: "Mahabaleshwar Temple and a quieter pilgrim town feel.", market: "The main street around the temple.", tip: "Cliff paths between beaches are rough. Wear shoes, not flip-flops, and go in daylight." },
+  { n: "Andaman Islands", c: "India", t: "Beach", best: "October to May", food: "grilled fish, coconut crab curry", culture: "Cellular Jail history in Port Blair.", market: "Aberdeen Bazaar in Port Blair.", tip: "Ferries between islands can be cancelled in rough weather. Keep buffer days." },
+  { n: "Bali", c: "Indonesia", t: "Beach", best: "April to October (dry season)", food: "nasi goreng, satay, lawar", culture: "Daily temple offerings and dance performances.", market: "Ubud Art Market.", tip: "Cover shoulders and knees at temples. Use metered or app taxis." },
+  { n: "Tokyo", c: "Japan", t: "City", best: "March to May, October to November", food: "ramen, sushi, onigiri from convenience stores", culture: "Senso-ji Temple, quiet manners on trains and cash culture.", market: "Tsukiji Outer Market.", tip: "Very safe, but trains stop around midnight. Check the last train." },
+  { n: "Paris", c: "France", t: "City", best: "April to June, September to October", food: "croissant, crepes, cheese and baguette", culture: "Museums such as the Louvre and cafe terraces.", market: "Marche d'Aligre.", tip: "Pickpockets target the metro and tourist queues. Keep bags zipped in front." },
+];
+function dcard(d) {
+  return `<article class="dcard"><div class="banner" style="background:${BANNER[d.t]}">${esc(d.n)}</div><div class="tags"><span class="tag">${d.t}</span><span class="tag">${esc(d.c)}</span><span class="tag plannable">${d.plan ? "Sample data" : "Plan with Claude"}</span></div>
+  <p><b>Best time:</b> ${d.best}</p><p><b>Try:</b> ${d.food}</p><div class="btns"><button class="btn pri" data-act="plan-dest" data-n="${esc(d.n)}">Plan this trip</button><button class="btn" data-act="dguide" data-n="${esc(d.n)}">Guide</button></div></article>`;
+}
+function discoverView() {
+  const k = st.dtype || "All", list = DISCOVER.filter((d) => k === "All" || d.t === k);
+  return `<div class="view"><h2>Discover places</h2><p class="muted">Cities, states, beaches and mountains. Press Plan this trip on any card, or type any place on the planner page. Claude writes the guide for new places and the planner builds your days.</p>
+  <div class="chips" role="group" aria-label="Type of place">${["All", "City", "State", "Beach", "Mountain"].map((x) => `<button type="button" class="${k === x ? "on" : ""}" aria-pressed="${k === x}" data-act="dtype" data-k="${x}">${x}</button>`).join("")}</div><div class="dcards">${list.map(dcard).join("")}</div></div>`;
+}
+function guideDialog(n) {
+  const d = DISCOVER.find((x) => x.n === n); if (!d) return;
+  $("#layer").innerHTML = `<div class="overlay" data-act="close-modal"><div class="modal dmodal" id="dmodal" role="dialog" aria-label="${esc(n)} guide"><div class="sheet-head"><h2>${esc(n)}</h2><button class="link" data-act="close-modal">Close</button></div><p><span class="tag">${d.t}</span> <span class="tag">${esc(d.c)}</span></p>
+  <h4>Best time to go</h4><p>${d.best}</p><h4>Local food to try</h4><p>${d.food}</p><h4>Culture</h4><p>${d.culture}</p><h4>Markets</h4><p>${d.market}</p><h4>Safety and theft</h4><p>${d.tip} Keep valuables out of back pockets, use cabs from known apps after dark, and store a photo of your ID separately.</p>
+  <h4>For women travellers</h4><p>Carry your own pads or tampons, since shops may be far from sights. Look for pharmacies and toilets on the Near me page.</p><p class="hint">Notes are written from general knowledge. Check seasons and local rules before you book.</p>
+  <button class="primary" data-act="plan-dest" data-n="${esc(n)}" style="margin-top:.8rem">Plan this trip</button></div></div>`;
+  $("#dmodal").addEventListener("click", (e) => { if (!e.target.closest("[data-act]")) e.stopPropagation(); });
+}
+
+/* trips and notifications */
+function tripCard(o, big) {
+  const { x, i } = o, b = i.t.budget, lab = { ongoing: "On now", planning: "Planning", past: "Past" }[i.status];
+  return `<article class="card tcard"><div class="top"><div><h3>${esc(x.title)}</h3><p class="muted">${fd(i.start)} to ${fd(i.end)} · ${x.form.travelers} ${+x.form.travelers === 1 ? "traveller" : "travellers"}</p></div><span class="pill ${i.status === "ongoing" ? "go" : i.status === "planning" ? "plan" : "past"}">${lab}</span></div>
+  <div class="hstats" style="color:var(--ink)"><div><b>${money(b.total)}</b><small>estimated</small></div><div><b>${i.n}</b><small>days</small></div><div><b>${i.status === "planning" ? i.startsIn + " d" : i.status === "ongoing" ? "Day " + i.dayNo : "Done"}</b><small>${i.status === "planning" ? "to go" : "status"}</small></div></div>
+  <div class="meter"><i class="${b.over > 0 ? "over" : ""}" style="width:${Math.min(100, (b.total / b.budget) * 100)}%"></i></div><p class="hint" style="margin:0">${b.over > 0 ? money(b.over) + " over" : money(b.budget - b.total) + " under"} a budget of ${money(b.budget)}</p>
+  ${big ? `<ul class="daylist">${i.t.days.slice(0, 7).map((d) => `<li><b>Day ${d.day}</b><span>${d.kind === "active" ? d.stops.slice(0, 3).map((s) => esc(s.place.name)).join(", ") : d.kind === "rest" ? "Rest day" : "Free day"}</span></li>`).join("")}${i.n > 7 ? `<li><b>...</b><span>${i.n - 7} more days in the full plan</span></li>` : ""}</ul>` : ""}
+  <p class="links"><button class="link" data-act="open-trip" data-id="${x.id}">Open itinerary</button><button class="link" data-act="go" data-v="pack">Pack list</button><button class="link danger" data-act="del-trip" data-id="${x.id}">Delete</button></p></article>`;
+}
+function tripsView() {
+  const all = withInfo().sort((a, b) => b.x.id - a.x.id), tab = st.ttab || "all", n = (s) => all.filter((o) => o.i.status === s).length;
+  const shown = tab === "latest" ? all.slice(0, 1) : tab === "all" ? all : all.filter((o) => o.i.status === tab);
+  const tabs = [["latest", "Latest", all.length ? 1 : 0], ["planning", "Planning", n("planning")], ["ongoing", "On now", n("ongoing")], ["past", "Past", n("past")], ["all", "All", all.length]];
+  return `<div class="view"><div class="dash-head"><div><h2>My trips</h2><p class="muted">${st.user ? "Saved to your account." : "Saved on this device. Log in to keep them with your account."}</p></div><button class="btn pri" data-act="view" data-v="plan">Plan a new trip</button></div>
+  <div class="tabs" role="tablist">${tabs.map(([k, l, c]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? "on" : ""}" data-act="ttab" data-k="${k}">${l} (${c})</button>`).join("")}</div>
+  ${shown.length ? `<div class="${tab === "latest" ? "" : "tgrid"}">${shown.map((o) => tripCard(o, tab === "latest")).join("")}</div>` : `<div class="card empty"><h3>${all.length ? "No trips here yet" : "No trips saved yet"}</h3><p class="muted">Plan a trip and press Save trip, or load three sample trips to see how this page works.</p><div class="btns"><button class="btn pri" data-act="view" data-v="plan">Plan a trip</button><button class="btn" data-act="samples">Load sample trips</button></div></div>`}</div>`;
+}
+function notifView() {
+  const r = store.get("pace:read", {}), l = notifs();
+  return `<div class="view"><div class="dash-head"><div><h2>Notifications</h2><p class="muted">Reminders from your trips, weather and safety tips.</p></div><button class="btn" data-act="readall">Mark all as read</button></div>
+  <div class="nlist">${l.map((n) => `<button class="nrow ${n.tone} ${r[n.id] ? "" : "unread"}" data-act="notif" data-id="${n.id}" data-go="${n.go}" ${n.tid ? `data-tid="${n.tid}"` : ""}><span class="gl">${ico(n.ic)}</span><span><b>${esc(n.title)}</b><p>${esc(n.body)}</p></span></button>`).join("")}</div></div>`;
+}
+function packView() {
+  const t = packTrip();
+  return `<div class="view"><h2>Pack and tickets</h2><p class="muted">For ${esc(t.req.dest)}, ${t.days.length} days. What to carry, what to leave at the stay, and which tickets to buy.</p><div id="tabbody">${packHTML(t)}</div></div>`;
+}
+function render(keepScroll) {
+  applyS(); $("#nav").innerHTML = navHTML(); drawer();
+  const v = { dash: dashView, plan: planView, near: nearView, women: womenView, stays: staysView, transport: transportView, trips: tripsView, discover: discoverView, pack: packView, notifs: notifView }[st.view] || dashView;
+  const y = window.scrollY; $("#app").innerHTML = v(); if (keepScroll) window.scrollTo(0, y);
+  if (st.view === "plan" && st.trip && st.tab === "costs") countUp();
+  countAll();
+}
+function countAll() {
+  document.querySelectorAll(".cnt").forEach((el) => { if (!S.motion || !+el.dataset.v) return; const to = +el.dataset.v, fm = el.dataset.fmt, pre = el.textContent.startsWith("Day ") ? "Day " : ""; let t0; const step = (t) => { t0 = t0 || t; const p = Math.min(1, (t - t0) / 800), v = Math.round(to * (1 - (1 - p) ** 3)); el.textContent = pre + (fm === "money" ? money(v) : v); if (p < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); });
+}
+
+/* ===== whole-world planner: Claude builds a guide for any place, the engine plans it ===== */
+const PF = (d) => (DATA[d] && DATA[d].pf) || 1;
+const EMERG_IN = [["Emergency", "112"], ["Police", "100"], ["Ambulance", "102 or 108"], ["Women helpline", "1091, 181"], ["Tourist helpline", "1363"], ["Railway", "139"]];
+const emerg = (d) => (DATA[d] && DATA[d].emergency) || EMERG_IN;
+const countryOf = (d) => (DATA[d] && DATA[d].country) || "India";
+const clean = (s, n = 400) => String(s == null ? "" : s).replace(/[<>&"`]/g, "").replace(/'/g, "\u2019").slice(0, n).trim();
+const num = (v, lo, hi, d) => { v = +v; return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
+function installWorld(name, j) {
+  if (!j || !Array.isArray(j.places)) throw new Error("no places");
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 24);
+  const places = j.places.map((p, i) => {
+    const lat = +p.lat, lng = +p.lng; if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+    const w = Array.isArray(p.windows) ? p.windows.filter((x) => Array.isArray(x) && x[0] >= 0 && x[1] <= 1440 && x[1] > x[0]).map((x) => [Math.round(x[0]), Math.round(x[1])]) : [];
+    return { id: `w-${slug}-${i}`, name: clean(p.name, 80), lat, lng, category: CATS[p.category] ? p.category : "culture", duration: Math.round(num(p.duration, 20, 240, 60)), windows: w.length ? w : [[540, 1080]], closed_days: (Array.isArray(p.closed_days) ? p.closed_days : []).map(Number).filter((x) => x >= 0 && x <= 6), cost: Math.round(num(p.cost_inr, 0, 20000, 0)), priority: Math.round(num(p.priority, 1, 5, 3)), indoor: !!p.indoor, note: clean(p.note, 120), hours_known: w.length > 0, ticket: +p.cost_inr > 0 ? "Paid" : "Free", website: "" };
+  }).filter((p) => p && p.name);
+  if (places.length < 4) throw new Error("too few places");
+  const center = Array.isArray(j.center) && j.center.length === 2 && Math.abs(j.center[0]) <= 90 ? [+j.center[0], +j.center[1]] : [places.reduce((a, p) => a + p.lat, 0) / places.length, places.reduce((a, p) => a + p.lng, 0) / places.length];
+  const fac = {}; for (const k of ["toilets", "pharmacy", "market", "rest", "atm", "help", "transport"]) fac[k] = (((j.facilities || {})[k]) || []).map((x, i) => (Number.isFinite(+x.lat) && Number.isFinite(+x.lng) ? { id: `${slug}-${k}-${i}`, name: clean(x.name, 80), lat: +x.lat, lng: +x.lng, type: k, tags: k === "toilets" ? { female: x.women === "yes" ? "yes" : "", unisex: x.unisex === "yes" ? "yes" : "" } : {} } : null)).filter(Boolean).slice(0, 8);
+  if (!fac.toilets.length) fac.toilets = [{ id: slug + "-t", name: "Toilets inside a mall, cafe or station (ask staff)", lat: center[0] + 0.002, lng: center[1] + 0.002, type: "toilets", tags: {} }];
+  const sec = {}; for (const k of ["About", "Eat", "Drink", "Buy", "Respect", "Get around", "Stay safe"]) sec[k] = clean((j.sections || {})[k], 700);
+  const emergency = Array.isArray(j.emergency) ? j.emergency.map((x) => [clean(x[0], 30), clean(x[1], 30)]).filter((x) => x[0] && x[1]).slice(0, 6) : null;
+  let key = clean(j.name || name, 50) || name; if (["__proto__", "constructor", "prototype"].includes(key.toLowerCase())) key = name + " trip";
+  if (DATA[key] && !DATA[key].ai) key = key + " (" + clean(j.country, 20) + ")";
+  const d = { center, places, facilities: fac, sections: sec, weather: [Math.round(num(j.weather && j.weather[0], -40, 55, 25)), Math.round(num(j.weather && j.weather[1], -50, 45, 15)), Math.round(num(j.weather && j.weather[2], 0, 100, 20))], dishes: (j.dishes || []).slice(0, 5).map((x) => clean(x, 40)), ai: true, country: clean(j.country, 40) || "Unknown", facts: clean(j.facts, 260), emergency: emergency && emergency.length ? emergency : null, pf: num(j.price_factor, 0.4, 8, 2), local: (j.local_transport || []).slice(0, 6).map((x) => clean(x, 120)) };
+  DATA[key] = d; CITIES[key] = places.map((p) => ({ ...p }));
+  const w = store.get("pace:world", {}); w[key] = d; const ks = Object.keys(w); if (ks.length > 12) delete w[ks[0]]; store.set("pace:world", w);
+  return key;
+}
+const worldPrompt = (name) => `You are a travel data generator for a trip-planner app. Destination typed by the traveller: "${name}" (a city, region, state, island, mountain area, beach or country). Pick the main visitable area and return ONLY one JSON object, no prose, in this exact shape:
+{"name":"proper place name","country":"country","center":[lat,lng],"price_factor":number,"weather":[typical daytime high C, night low C, rain chance percent for ${new Date().toLocaleDateString("en", { month: "long" })}],"dishes":["3 local dishes"],"facts":"one line: country, currency, main languages, dial code","emergency":[["Emergency","number"],["Police","number"],["Ambulance","number"]],"local_transport":["how people get around, 3-5 short items"],
+"sections":{"About":"","Eat":"","Drink":"","Buy":"markets and what to buy","Respect":"culture and manners","Get around":"","Stay safe":"theft, scams, robbery risks and women-traveller advice"},
+"places":[12 to 14 real attractions with real coordinates, each {"name":"","lat":0,"lng":0,"category":"heritage|culture|food|nature|beach|mountain|spiritual|shopping","duration":minutes to spend,"windows":[[openMinutesFromMidnight,closeMinutesFromMidnight]],"closed_days":[weekday numbers Monday=0 to Sunday=6 when closed],"cost_inr":adult entry converted to Indian rupees (0 if free),"priority":1-5 (5 = must see),"indoor":true|false,"note":"short"}],
+"facilities":{"toilets":[{"name":"","lat":0,"lng":0,"women":"yes|no","unisex":"yes|no"}],"pharmacy":[],"market":[],"rest":[],"atm":[],"help":[],"transport":[]}}
+Rules: price_factor = daily cost for a mid-range traveller relative to India (India=1, Thailand 1.5, Japan 3.5, Switzerland 6). 3 to 5 entries per facilities list, real places within 3 km of the centre where you are confident, otherwise well-known station, mall or hospital areas. Use only numbers you are sure of for emergency numbers; omit the key if unsure. Keep every text under 300 characters. Opening hours are typical, not exact.`;
+function busyDialog(name) { $("#layer").innerHTML = `<div class="overlay"><div class="modal busy" role="status"><div class="spin" aria-hidden="true"></div><h2>Building ${esc(name)}</h2><p class="muted">Claude is writing the places, opening hours, food, safety notes and prices. This takes 20 to 40 seconds.</p></div></div>`; }
+async function ensureDest(raw) {
+  const name = String(raw || "").trim().replace(/\s+/g, " ").slice(0, 60);
+  if (!name) { toast("Type a place first."); return null; }
+  const have = Object.keys(DATA).find((k) => k.toLowerCase() === name.toLowerCase()); if (have) return have;
+  if (st.busy) return null;
+  let sample = null; try { sample = window.claude ? await window.claude.use("sample") : null; } catch { sample = null; }
+  if (!sample) { toast("Planning new places needs Claude access. Open this page in Claude and allow it."); return null; }
+  st.busy = name; busyDialog(name);
+  try { const j = await sample.json(worldPrompt(name), { modelTier: "default" }); const key = installWorld(name, j); $("#layer").innerHTML = ""; return key; }
+  catch (e) { $("#layer").innerHTML = ""; toast(e && e.code === "not_granted" ? "You did not allow Claude access, so this place cannot be built." : e && e.code === "rate_limited" ? "Too many requests. Wait a minute and try again." : "Could not build that place. Check the spelling or try a nearby city."); return null; }
+  finally { st.busy = null; }
+}
+(function loadWorld() { const w = store.get("pace:world", {}); for (const [k, d] of Object.entries(w)) { if (d && Array.isArray(d.places) && d.places.length && !DATA[k]) { DATA[k] = d; CITIES[k] = d.places.map((p) => ({ ...p })); } } })();
+const destOpts = (sel) => Object.keys(CITIES).map((c) => `<option ${sel === c ? "selected" : ""}>${esc(c)}</option>`).join("");
+const worldBox = () => `<div class="world"><label>Any place in the world<input id="world-q" list="world-list" placeholder="Paris, Bali, Machu Picchu, Kerala..." autocomplete="off" maxlength="60"></label><datalist id="world-list">${DISCOVER.map((d) => `<option value="${esc(d.n)}">`).join("")}</datalist><button type="button" class="btn pri" data-act="world-add">Build guide and plan</button><p class="hint">Type any city, state, beach or mountain. Claude writes the guide, then the planner builds your days.</p></div>`;
+
+if (st.user && !users()[st.user]) st.user = null;
+st.view = "dash";
+document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.id === "world-q") { e.preventDefault(); document.querySelector("[data-act=world-add]").click(); return; } if (e.key === "Escape") { if ($("#layer").innerHTML) $("#layer").innerHTML = ""; else if (st.menu) { st.menu = false; render(true); } } });
+render();
+</script>
